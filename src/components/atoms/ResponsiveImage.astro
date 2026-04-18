@@ -1,0 +1,33 @@
+---
+import { imageUrl } from '@lib/image';
+
+interface Props {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  loading?: 'lazy' | 'eager';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  width,
+  height,
+  loading = 'lazy',
+  class: className = '',
+} = Astro.props;
+
+const resolved = imageUrl(src);
+---
+
+<img
+  src={resolved}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={loading}
+  decoding="async"
+  class={className}
+/>

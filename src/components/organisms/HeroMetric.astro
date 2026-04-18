@@ -1,0 +1,103 @@
+---
+import ResponsiveImage from '@components/atoms/ResponsiveImage.astro';
+import Tag from '@components/atoms/Tag.astro';
+
+interface Props {
+  client: string;
+  metric: string;
+  description: string;
+  heroImage?: string;
+  tags?: string[];
+}
+
+const { client, metric, description, heroImage, tags = [] } = Astro.props;
+---
+
+<section class="hero-metric section section--soft">
+  <div class="container">
+    <div class="hero-metric__grid">
+      <div class="hero-metric__content">
+        <p class="hero-metric__client">{client}</p>
+        <h1 class="hero-metric__metric">{metric}</h1>
+        <p class="hero-metric__description">{description}</p>
+        {tags.length > 0 && (
+          <div class="hero-metric__tags">
+            {tags.map((t) => <Tag label={t} size="sm" />)}
+          </div>
+        )}
+      </div>
+
+      {heroImage && (
+        <div class="hero-metric__image">
+          <ResponsiveImage
+            src={heroImage}
+            alt={`${client} cover image`}
+            width={960}
+            height={540}
+            loading="eager"
+          />
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-metric {
+    padding-block: var(--space-section);
+  }
+
+  .hero-metric__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  @media (max-width: 860px) {
+    .hero-metric__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero-metric__client {
+    margin: 0 0 var(--space-sm);
+    font-size: 0.9rem;
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .hero-metric__metric {
+    margin: 0 0 var(--space-md);
+    font-size: var(--text-h1);
+    line-height: 1.05;
+  }
+
+  .hero-metric__description {
+    margin: 0 0 var(--space-md);
+    font-size: 1.15rem;
+    color: var(--color-text);
+    max-width: 55ch;
+  }
+
+  .hero-metric__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+  }
+
+  .hero-metric__image {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero-metric__image :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

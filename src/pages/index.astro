@@ -1,0 +1,155 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/atoms/Button.astro';
+import CaseStudyCard from '@components/molecules/CaseStudyCard.astro';
+import TestimonialCard from '@components/molecules/TestimonialCard.astro';
+import { getAllCaseStudies, toCard } from '@lib/caseStudies';
+
+const all = await getAllCaseStudies();
+const featured = all.slice(0, 6).map(toCard);
+
+const featuredTestimonials = all
+  .filter((e) => e.data.testimonial)
+  .slice(0, 3)
+  .map((e) => ({
+    ...e.data.testimonial!,
+    clientSlug: e.slug,
+  }));
+---
+
+<BaseLayout
+  title="John Selvinraj — Solo Marketer, Agency Results"
+  description="Data-driven marketing operator with 6+ years building and running successful growth campaigns for SaaS and D2C brands."
+>
+  <section class="home-hero">
+    <div class="container">
+      <div class="home-hero__content">
+        <p class="home-hero__eyebrow">Marketing Operator · SaaS & D2C</p>
+        <h1 class="home-hero__title">Solo Marketer.<br />Agency Results.</h1>
+        <p class="home-hero__lede">
+          I partner with founders and marketing leaders to turn scattered growth
+          efforts into measurable outcomes — from paid acquisition and SEO to
+          HubSpot ops and lifecycle.
+        </p>
+        <div class="home-hero__cta">
+          <Button href="/case-studies/" variant="primary">See the work</Button>
+          <Button href="/contact-me/" variant="ghost">Let's talk</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-featured section section--soft">
+    <div class="container">
+      <div class="home-featured__heading">
+        <h2>Selected case studies</h2>
+        <a href="/case-studies/" class="home-featured__link">View all →</a>
+      </div>
+      <div class="home-featured__grid">
+        {featured.map((cs) => <CaseStudyCard {...cs} />)}
+      </div>
+    </div>
+  </section>
+
+  {featuredTestimonials.length > 0 && (
+    <section class="home-voices section">
+      <div class="container">
+        <div class="home-featured__heading">
+          <h2>What clients say</h2>
+          <a href="/client-testimonials/" class="home-featured__link">All testimonials →</a>
+        </div>
+        <div class="home-voices__grid">
+          {featuredTestimonials.map((t) => <TestimonialCard {...t} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="home-cta section section--soft">
+    <div class="container home-cta__inner">
+      <h2>Need an operator who can actually ship?</h2>
+      <p>Available for fractional engagements and project-based scopes.</p>
+      <Button href="/contact-me/" variant="primary">Get in touch</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-hero {
+    padding-block: clamp(80px, 10vw, 140px) var(--space-section);
+    text-align: center;
+  }
+
+  .home-hero__eyebrow {
+    margin: 0 0 var(--space-md);
+    font-size: 0.9rem;
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .home-hero__title {
+    margin: 0 0 var(--space-md);
+    font-size: clamp(2.75rem, 7vw, 5rem);
+    line-height: 1.05;
+  }
+
+  .home-hero__lede {
+    max-width: 60ch;
+    margin: 0 auto var(--space-lg);
+    font-size: 1.15rem;
+    color: var(--color-text);
+  }
+
+  .home-hero__cta {
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .home-featured__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-xl);
+    gap: var(--space-md);
+    flex-wrap: wrap;
+  }
+
+  .home-featured__heading h2 {
+    margin: 0;
+  }
+
+  .home-featured__link {
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent);
+  }
+
+  .home-featured__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .home-voices__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .home-cta__inner {
+    text-align: center;
+    max-width: 640px;
+  }
+
+  .home-cta h2 {
+    margin-bottom: var(--space-sm);
+  }
+
+  .home-cta p {
+    margin-bottom: var(--space-lg);
+    color: var(--color-text);
+  }
+</style>

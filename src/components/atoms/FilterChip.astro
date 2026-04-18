@@ -1,0 +1,43 @@
+---
+interface Props {
+  label: string;
+  value: string;
+  group: 'location' | 'skill';
+  active?: boolean;
+  href?: string;
+}
+
+const { label, value, group, active = false, href } = Astro.props;
+---
+
+<a
+  href={href ?? '#'}
+  class:list={["chip", { "chip--active": active }]}
+  data-filter-group={group}
+  data-filter-value={value}
+>
+  {label}
+</a>
+
+<style>
+  .chip {
+    display: inline-block;
+    padding: 6px 2px;
+    font-size: 1rem;
+    font-weight: var(--weight-medium);
+    color: var(--color-muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color var(--transition-fast), border-color var(--transition-fast);
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    color: var(--color-primary);
+  }
+
+  .chip--active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-accent);
+  }
+</style>

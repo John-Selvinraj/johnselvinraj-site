@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/atoms/Button.astro';
+import SocialIcon from '@components/atoms/SocialIcon.astro';
+---
+
+<BaseLayout
+  title="Let's Talk"
+  description="Available for fractional marketing engagements and project-based scopes. Reach out via Upwork, LinkedIn, or email."
+>
+  <section class="contact section">
+    <div class="container contact__inner">
+      <p class="contact__eyebrow">Contact</p>
+      <h1 class="contact__title">Let's Talk.</h1>
+      <p class="contact__lede">
+        The fastest way to reach me is Upwork for contract work or LinkedIn for
+        everything else. Happy to chat about your growth goals, audit your
+        current setup, or explore a fractional engagement.
+      </p>
+
+      <div class="contact__ctas">
+        <Button
+          href="https://www.upwork.com/freelancers/johnselvinraj"
+          variant="primary"
+          external
+        >
+          Hire me on Upwork
+        </Button>
+        <Button
+          href="https://www.linkedin.com/in/johnselvinraj/"
+          variant="ghost"
+          external
+        >
+          Connect on LinkedIn
+        </Button>
+      </div>
+
+      <div class="contact__channels">
+        <h3>Or reach out directly</h3>
+        <div class="contact__socials">
+          <SocialIcon network="email" href="mailto:hello@johnselvinraj.com" />
+          <SocialIcon network="linkedin" href="https://www.linkedin.com/in/johnselvinraj/" />
+          <SocialIcon network="upwork" href="https://www.upwork.com/freelancers/johnselvinraj" />
+          <SocialIcon network="dribbble" href="https://dribbble.com/johnselvinraj" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    padding-block: var(--space-section);
+  }
+
+  .contact__inner {
+    max-width: 720px;
+    text-align: center;
+  }
+
+  .contact__eyebrow {
+    margin: 0 0 var(--space-sm);
+    font-size: 0.9rem;
+    font-weight: var(--weight-semibold);
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .contact__title {
+    margin: 0 0 var(--space-md);
+    font-size: var(--text-h1);
+  }
+
+  .contact__lede {
+    font-size: 1.15rem;
+    color: var(--color-text);
+    margin-bottom: var(--space-xl);
+  }
+
+  .contact__ctas {
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-xl);
+  }
+
+  .contact__channels {
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .contact__channels h3 {
+    margin-bottom: var(--space-md);
+    font-size: 1rem;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: var(--weight-semibold);
+  }
+
+  .contact__socials {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
+</style>

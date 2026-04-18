@@ -1,0 +1,128 @@
+---
+import ResponsiveImage from '@components/atoms/ResponsiveImage.astro';
+import Tag from '@components/atoms/Tag.astro';
+
+interface Props {
+  slug: string;
+  title: string;
+  client: string;
+  excerpt: string;
+  heroImage: string;
+  region: string;
+  tags: string[];
+  maxTags?: number;
+}
+
+const {
+  slug,
+  title,
+  client,
+  excerpt,
+  heroImage,
+  region,
+  tags,
+  maxTags = 3,
+} = Astro.props;
+
+const shownTags = tags.slice(0, maxTags);
+const dataTags = tags.join(',');
+---
+
+<article class="card" data-region={region} data-tags={dataTags}>
+  <a href={`/${slug}/`} class="card__link" aria-label={`${client}: ${title}`}>
+    <div class="card__image">
+      <ResponsiveImage src={heroImage} alt={`${client} cover`} width={800} height={450} />
+    </div>
+    <div class="card__body">
+      <p class="card__client">{client}</p>
+      <h3 class="card__title">{title}</h3>
+      <p class="card__excerpt">{excerpt}</p>
+    </div>
+  </a>
+  {shownTags.length > 0 && (
+    <div class="card__tags">
+      {shownTags.map((t) => <Tag label={t} size="sm" />)}
+    </div>
+  )}
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .card__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card__image {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-bg-soft);
+  }
+
+  .card__image :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-base);
+  }
+
+  .card:hover .card__image :global(img) {
+    transform: scale(1.03);
+  }
+
+  .card__body {
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .card__client {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: var(--weight-semibold);
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .card__title {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--color-primary);
+    line-height: 1.25;
+  }
+
+  .card__excerpt {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    padding: 0 var(--space-md) var(--space-md);
+  }
+</style>

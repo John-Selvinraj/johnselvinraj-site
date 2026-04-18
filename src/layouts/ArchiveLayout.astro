@@ -1,0 +1,69 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import CaseStudyGrid from '@components/organisms/CaseStudyGrid.astro';
+
+interface CaseStudy {
+  slug: string;
+  title: string;
+  client: string;
+  excerpt: string;
+  heroImage: string;
+  region: string;
+  tags: string[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  pageTitle: string;
+  caseStudies: CaseStudy[];
+  showFilters?: boolean;
+  activeLocation?: string;
+  activeSkill?: string;
+}
+
+const {
+  title,
+  description,
+  pageTitle,
+  caseStudies,
+  showFilters = false,
+  activeLocation = 'all',
+  activeSkill = 'all',
+} = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="archive-hero section">
+    <div class="container">
+      <h1 class="archive-hero__title">{pageTitle}</h1>
+      {description && <p class="archive-hero__description">{description}</p>}
+    </div>
+  </section>
+
+  <CaseStudyGrid
+    caseStudies={caseStudies}
+    showFilters={showFilters}
+    activeLocation={activeLocation}
+    activeSkill={activeSkill}
+  />
+</BaseLayout>
+
+<style>
+  .archive-hero {
+    padding-block: var(--space-xl) var(--space-lg);
+    text-align: center;
+  }
+
+  .archive-hero__title {
+    margin: 0 0 var(--space-md);
+    font-size: var(--text-h1);
+  }
+
+  .archive-hero__description {
+    margin: 0 auto;
+    max-width: 60ch;
+    font-size: 1.15rem;
+    color: var(--color-text);
+  }
+</style>

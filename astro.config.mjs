@@ -1,0 +1,17 @@
+import { defineConfig } from 'astro/config';
+
+// Set IMAGE_CDN in your .env (or Cloudflare Pages env vars) to the R2 custom
+// domain once you've uploaded images, e.g. https://cdn.johnselvinraj.com
+// Leaving it unset falls back to /images/ served from the site itself.
+export default defineConfig({
+  site: 'https://johnselvinraj.com',
+  trailingSlash: 'always',
+  build: {
+    format: 'directory',
+  },
+  vite: {
+    define: {
+      'import.meta.env.PUBLIC_IMAGE_CDN': JSON.stringify(process.env.PUBLIC_IMAGE_CDN || ''),
+    },
+  },
+});

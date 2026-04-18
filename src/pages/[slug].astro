@@ -1,0 +1,80 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CaseStudyLayout from '@layouts/CaseStudyLayout.astro';
+import ArchiveLayout from '@layouts/ArchiveLayout.astro';
+import {
+  getAllCaseStudies,
+  getCaseStudyCards,
+  filterByRegion,
+  getRelated,
+  toCard,
+} from '@lib/caseStudies';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const entries = await getAllCaseStudies();
+
+  const caseStudyRoutes = entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { type: 'case-study' as const, entry },
+  }));
+
+  const regions = ['asia', 'europe', 'north-america'] as const;
+  const regionRoutes = regions.map((region) => ({
+    params: { slug: region },
+    props: { type: 'region' as const, region },
+  }));
+
+  return [...caseStudyRoutes, ...regionRoutes];
+};
+
+type Props =
+  | { type: 'case-study'; entry: Awaited<ReturnType<typeof getAllCaseStudies>>[number] }
+  | { type: 'region'; region: 'asia' | 'europe' | 'north-america' };
+
+const props = Astro.props as Props;
+
+const regionLabels = {
+  'asia': 'Asia',
+  'europe': 'Europe',
+  'north-america': 'North America',
+};
+---
+
+{
+  props.type === 'case-study' ? (
+    await (async () => {
+      const entry = props.entry;
+      const { Content } = await entry.render();
+      const related = await getRelated(entry, 3);
+      return (
+        <CaseStudyLayout
+          title={entry.data.title}
+          client={entry.data.client}
+          excerpt={entry.data.excerpt}
+          heroImage={entry.data.heroImage}
+          tags={entry.data.tags}
+          testimonial={entry.data.testimonial}
+          related={related}
+        >
+          <Content />
+        </CaseStudyLayout>
+      );
+    })()
+  ) : (
+    await (async () => {
+      const all = await getCaseStudyCards();
+      const filtered = filterByRegion(all, props.region);
+      const label = regionLabels[props.region];
+      return (
+        <ArchiveLayout
+          title={`Work in ${label}`}
+          description={`Marketing engagements across ${label}.`}
+          pageTitle={`Work in ${label}`}
+          caseStudies={filtered}
+          showFilters={true}
+          activeLocation={props.region}
+        />
+      );
+    })()
+  )
+}

@@ -1,0 +1,97 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import HeroMetric from '@components/organisms/HeroMetric.astro';
+import TestimonialCard from '@components/molecules/TestimonialCard.astro';
+import RelatedCaseStudies from '@components/organisms/RelatedCaseStudies.astro';
+
+interface Testimonial {
+  name: string;
+  role: string;
+  quote: string;
+  avatar?: string;
+}
+
+interface CaseStudy {
+  slug: string;
+  title: string;
+  client: string;
+  excerpt: string;
+  heroImage: string;
+  region: string;
+  tags: string[];
+}
+
+interface Props {
+  title: string;
+  client: string;
+  excerpt: string;
+  heroImage: string;
+  tags: string[];
+  testimonial?: Testimonial;
+  related: CaseStudy[];
+}
+
+const {
+  title,
+  client,
+  excerpt,
+  heroImage,
+  tags,
+  testimonial,
+  related,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={`${client} — ${title}`}
+  description={excerpt}
+  ogImage={heroImage}
+>
+  <HeroMetric
+    client={client}
+    metric={title}
+    description={excerpt}
+    heroImage={heroImage}
+    tags={tags}
+  />
+
+  <article class="case-study-body section">
+    <div class="container">
+      <div class="case-study-body__grid">
+        <div class="case-study-body__content prose">
+          <slot />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {testimonial && (
+    <section class="case-study-testimonial section section--soft">
+      <div class="container">
+        <div class="case-study-testimonial__wrapper">
+          <TestimonialCard {...testimonial} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <RelatedCaseStudies caseStudies={related} />
+</BaseLayout>
+
+<style>
+  .case-study-body {
+    padding-block: var(--space-section);
+  }
+
+  .case-study-body__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .case-study-testimonial__wrapper {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+</style>

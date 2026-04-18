@@ -1,0 +1,100 @@
+---
+import ResponsiveImage from '@components/atoms/ResponsiveImage.astro';
+
+interface Props {
+  name: string;
+  role: string;
+  avatar?: string;
+  quote: string;
+  clientSlug?: string;
+}
+
+const { name, role, avatar, quote, clientSlug } = Astro.props;
+---
+
+<figure class="testimonial">
+  <blockquote class="testimonial__quote">
+    <p>{quote}</p>
+  </blockquote>
+  <figcaption class="testimonial__meta">
+    {avatar && (
+      <div class="testimonial__avatar">
+        <ResponsiveImage src={avatar} alt={name} width={64} height={64} />
+      </div>
+    )}
+    <div>
+      <p class="testimonial__name">{name}</p>
+      <p class="testimonial__role">{role}</p>
+      {clientSlug && (
+        <a class="testimonial__link" href={`/${clientSlug}/`}>View case study →</a>
+      )}
+    </div>
+  </figcaption>
+</figure>
+
+<style>
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    margin: 0;
+    height: 100%;
+  }
+
+  .testimonial__quote {
+    margin: 0;
+    font-size: 1.125rem;
+    color: var(--color-primary);
+    line-height: 1.5;
+  }
+
+  .testimonial__quote p {
+    margin: 0;
+  }
+
+  .testimonial__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-top: auto;
+  }
+
+  .testimonial__avatar {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--color-bg-soft);
+  }
+
+  .testimonial__avatar :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .testimonial__name {
+    margin: 0;
+    font-weight: var(--weight-semibold);
+    color: var(--color-primary);
+    font-size: 1rem;
+  }
+
+  .testimonial__role {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  .testimonial__link {
+    display: inline-block;
+    margin-top: var(--space-xs);
+    font-size: 0.85rem;
+    font-weight: var(--weight-medium);
+  }
+</style>

@@ -1,0 +1,221 @@
+---
+import CaseStudyCard from '@components/molecules/CaseStudyCard.astro';
+import FilterChip from '@components/atoms/FilterChip.astro';
+
+interface CaseStudy {
+  slug: string;
+  title: string;
+  client: string;
+  excerpt: string;
+  heroImage: string;
+  region: string;
+  tags: string[];
+}
+
+interface Props {
+  caseStudies: CaseStudy[];
+  showFilters?: boolean;
+  activeLocation?: string;
+  activeSkill?: string;
+}
+
+const {
+  caseStudies,
+  showFilters = false,
+  activeLocation = 'all',
+  activeSkill = 'all',
+} = Astro.props;
+
+const locations = [
+  { label: 'All', value: 'all' },
+  { label: 'Asia', value: 'asia' },
+  { label: 'Europe', value: 'europe' },
+  { label: 'North America', value: 'north-america' },
+];
+
+const skills = [
+  { label: 'All', value: 'all' },
+  { label: 'CRO', value: 'cro' },
+  { label: 'Email Marketing', value: 'email-marketing' },
+  { label: 'Google Ads', value: 'google-ads' },
+  { label: 'HubSpot', value: 'hubspot' },
+  { label: 'LinkedIn Ads', value: 'linkedin-ads' },
+  { label: 'Meta Ads', value: 'meta-ads' },
+  { label: 'SaaS', value: 'saas' },
+  { label: 'SEO', value: 'seo' },
+  { label: 'Social Media', value: 'social-media' },
+  { label: 'Web Development', value: 'web-development' },
+];
+
+const locationHref = (value: string) => {
+  if (value === 'all') return '/case-studies/';
+  return `/${value}/`;
+};
+
+const skillHref = (value: string) => {
+  if (value === 'all') return '/case-studies/';
+  return `/tag/${value}/`;
+};
+---
+
+<section class="case-studies-grid">
+  <div class="container">
+    {showFilters && (
+      <div class="filters" data-filter-container>
+        <div class="filters__row">
+          <span class="filters__label">Location:</span>
+          <div class="filters__options">
+            {locations.map((l) => (
+              <FilterChip
+                label={l.label}
+                value={l.value}
+                group="location"
+                active={l.value === activeLocation}
+                href={locationHref(l.value)}
+              />
+            ))}
+          </div>
+        </div>
+        <div class="filters__row">
+          <span class="filters__label">Skillset:</span>
+          <div class="filters__options">
+            {skills.map((s) => (
+              <FilterChip
+                label={s.label}
+                value={s.value}
+                group="skill"
+                active={s.value === activeSkill}
+                href={skillHref(s.value)}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+
+    <div class="case-studies-grid__grid" data-grid>
+      {caseStudies.map((cs) => <CaseStudyCard {...cs} />)}
+    </div>
+
+    <p class="case-studies-grid__empty" data-empty hidden>
+      No case studies match your filters. <a href="/case-studies/">Reset</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .case-studies-grid {
+    padding-block: var(--space-xl);
+  }
+
+  .filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .filters__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .filters__label {
+    font-weight: var(--weight-semibold);
+    color: var(--color-primary);
+    min-width: 80px;
+  }
+
+  .filters__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .case-studies-grid__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .case-studies-grid__empty {
+    margin-top: var(--space-xl);
+    text-align: center;
+    color: var(--color-muted);
+  }
+</style>
+
+<script>
+  const container = document.querySelector<HTMLElement>('[data-filter-container]');
+  if (container) {
+    const grid = document.querySelector<HTMLElement>('[data-grid]');
+    const emptyMsg = document.querySelector<HTMLElement>('[data-empty]');
+    const chips = container.querySelectorAll<HTMLAnchorElement>('[data-filter-group]');
+
+    const state: Record<string, string> = {
+      location: (new URLSearchParams(window.location.search).get('location') || 'all').toLowerCase(),
+      skill: (new URLSearchParams(window.location.search).get('skill') || 'all').toLowerCase(),
+    };
+
+    // If we landed on /asia/ etc., sync state from the pathname
+    const path = window.location.pathname.replace(/^\/|\/$/g, '');
+    const regions = ['asia', 'europe', 'north-america'];
+    if (regions.includes(path)) state.location = path;
+    if (path.startsWith('tag/')) state.skill = path.replace('tag/', '');
+
+    const applyFilters = () => {
+      if (!grid) return;
+      const cards = grid.querySelectorAll<HTMLElement>('[data-region]');
+      let visible = 0;
+      cards.forEach((card) => {
+        const region = (card.dataset.region || '').toLowerCase();
+        const tags = (card.dataset.tags || '').toLowerCase().split(',').map((t) => t.trim());
+        const regionMatch = state.location === 'all' || region === state.location;
+        const skillMatch =
+          state.skill === 'all' ||
+          tags.includes(state.skill) ||
+          tags.some((t) => t.replace(/\s+/g, '-') === state.skill);
+        const show = regionMatch && skillMatch;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (emptyMsg) emptyMsg.hidden = visible > 0;
+    };
+
+    const updateActive = () => {
+      chips.forEach((chip) => {
+        const group = chip.dataset.filterGroup!;
+        const value = (chip.dataset.filterValue || '').toLowerCase();
+        chip.classList.toggle('chip--active', value === state[group]);
+      });
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', (e) => {
+        // Only intercept if we're already on /case-studies/
+        if (window.location.pathname !== '/case-studies/') return;
+        e.preventDefault();
+        const group = chip.dataset.filterGroup!;
+        const value = (chip.dataset.filterValue || '').toLowerCase();
+        state[group] = value;
+
+        const params = new URLSearchParams();
+        if (state.location !== 'all') params.set('location', state.location);
+        if (state.skill !== 'all') params.set('skill', state.skill);
+        const qs = params.toString();
+        const url = qs ? `/case-studies/?${qs}` : '/case-studies/';
+        window.history.replaceState({}, '', url);
+
+        applyFilters();
+        updateActive();
+      });
+    });
+
+    applyFilters();
+    updateActive();
+  }
+</script>

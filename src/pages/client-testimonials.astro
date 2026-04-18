@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TestimonialCard from '@components/molecules/TestimonialCard.astro';
+import { getAllCaseStudies } from '@lib/caseStudies';
+
+const all = await getAllCaseStudies();
+const testimonials = all
+  .filter((e) => e.data.testimonial)
+  .map((e) => ({
+    ...e.data.testimonial!,
+    clientSlug: e.slug,
+  }));
+---
+
+<BaseLayout
+  title="Client Testimonials"
+  description="What founders, marketing leads, and agency owners say about working together."
+>
+  <section class="testimonials-hero section">
+    <div class="container">
+      <h1>Client Testimonials</h1>
+      <p class="testimonials-hero__lede">
+        In their words — reflections from founders, CMOs, and agency partners
+        I've worked with.
+      </p>
+    </div>
+  </section>
+
+  <section class="testimonials-grid">
+    <div class="container">
+      <div class="testimonials-grid__grid">
+        {testimonials.map((t) => <TestimonialCard {...t} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .testimonials-hero {
+    padding-block: var(--space-xl) var(--space-md);
+    text-align: center;
+  }
+
+  .testimonials-hero__lede {
+    max-width: 55ch;
+    margin: 0 auto;
+    color: var(--color-text);
+    font-size: 1.15rem;
+  }
+
+  .testimonials-grid {
+    padding-block: var(--space-xl) var(--space-section);
+  }
+
+  .testimonials-grid__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-lg);
+  }
+</style>

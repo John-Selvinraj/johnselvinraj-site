@@ -1,0 +1,40 @@
+---
+import { slugify } from '@lib/slug';
+
+interface Props {
+  label: string;
+  href?: string;
+  size?: 'sm' | 'md';
+}
+
+const { label, href, size = 'md' } = Astro.props;
+const resolvedHref = href ?? `/tag/${slugify(label)}/`;
+---
+
+<a href={resolvedHref} class={`tag tag--${size}`}>{label}</a>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: var(--weight-medium);
+    color: var(--color-accent);
+    background: rgba(56, 88, 233, 0.08);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .tag:hover {
+    background: rgba(56, 88, 233, 0.16);
+    color: var(--color-accent);
+  }
+
+  .tag--sm {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+  }
+</style>

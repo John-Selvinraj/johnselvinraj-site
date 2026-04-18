@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArchiveLayout from '@layouts/ArchiveLayout.astro';
+import { getCaseStudyCards, filterByTag } from '@lib/caseStudies';
+import { slugify } from '@lib/slug';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const all = await getCaseStudyCards();
+  const tagSet = new Set<string>();
+  all.forEach((cs) => cs.tags.forEach((t) => tagSet.add(t)));
+
+  return [...tagSet].map((tag) => ({
+    params: { tag: slugify(tag) },
+    props: { tagLabel: tag },
+  }));
+};
+
+const { tagLabel } = Astro.props as { tagLabel: string };
+const tagSlug = Astro.params.tag as string;
+
+const all = await getCaseStudyCards();
+const filtered = filterByTag(all, tagSlug);
+---
+
+<ArchiveLayout
+  title={`${tagLabel} — Case Studies`}
+  description={`Case studies tagged ${tagLabel}.`}
+  pageTitle={tagLabel}
+  caseStudies={filtered}
+  showFilters={true}
+  activeSkill={tagSlug}
+/>

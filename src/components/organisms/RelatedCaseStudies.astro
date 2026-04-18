@@ -1,0 +1,44 @@
+---
+import CaseStudyCard from '@components/molecules/CaseStudyCard.astro';
+
+interface CaseStudy {
+  slug: string;
+  title: string;
+  client: string;
+  excerpt: string;
+  heroImage: string;
+  region: string;
+  tags: string[];
+}
+
+interface Props {
+  caseStudies: CaseStudy[];
+  heading?: string;
+}
+
+const { caseStudies, heading = 'Related case studies' } = Astro.props;
+---
+
+{caseStudies.length > 0 && (
+  <section class="related section section--soft">
+    <div class="container">
+      <h2 class="related__heading">{heading}</h2>
+      <div class="related__grid">
+        {caseStudies.map((cs) => <CaseStudyCard {...cs} />)}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .related__heading {
+    margin-bottom: var(--space-lg);
+    font-size: var(--text-h2);
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: var(--space-lg);
+  }
+</style>
