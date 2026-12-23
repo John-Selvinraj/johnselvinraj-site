@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // Set IMAGE_CDN in your .env (or Cloudflare Pages env vars) to the R2 custom
 // domain once you've uploaded images, e.g. https://cdn.johnselvinraj.com
@@ -6,6 +7,8 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://johnselvinraj.com',
   trailingSlash: 'always',
+  // The /concepts/ drafts are kept out of search.
+  integrations: [sitemap({ filter: (page) => !page.includes('/concepts/') })],
   build: {
     format: 'directory',
   },

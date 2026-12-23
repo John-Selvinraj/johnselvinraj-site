@@ -12,9 +12,18 @@ const caps: Cap[] = [
   ["Let's grow your pipeline", 'Available for fractional and full time engagements.', [talk, all], 'Solo Marketer. Agency Results.'],
 ];
 ---
-<ZoomLayout title="John Selvinraj | Solo Marketer, Agency Results" description="AI native marketing operator for B2B and SaaS. Paid ads, SEO, HubSpot and lifecycle marketing, measured in pipeline and revenue." theme="#34127A" font="Big Shoulders Display" weights="900" caps={caps} height={2750} proof="Top Rated Plus | 100% Job Success" />
+<ZoomLayout title="John Selvinraj | Solo Marketer, Agency Results" description="AI native marketing operator for B2B and SaaS. Paid ads, SEO, HubSpot and lifecycle marketing, measured in pipeline and revenue." theme="#34127A" font="Big Shoulders Display" weights="900" caps={caps} height={2750} proof="Top Rated Plus | 100% Job Success">
+  <div class="hint" aria-hidden="true">Scroll<svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+</ZoomLayout>
 <script>
   import { run } from '../concepts/zoom/engine';
   import { stack } from '../concepts/zoom/stack';
   run(stack);
+  const hint = document.querySelector<HTMLElement>('.hint')!, fade = () => hint.classList.toggle('gone', scrollY > 40);
+  addEventListener('scroll', fade, { passive: true }); fade();
 </script>
+<style>
+  .hint { position: fixed; z-index: 2; bottom: 14px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 5px; color: #fff; opacity: .6; font-size: 13px; line-height: 1; pointer-events: none; transition: opacity .4s; }
+  .hint.gone { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) { .hint svg { animation: nod 2.4s ease-in-out infinite; } @keyframes nod { 50% { transform: translateY(3px); } } }
+</style>

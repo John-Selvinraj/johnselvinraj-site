@@ -12,6 +12,7 @@
     "upload-images": "wrangler r2 object put --file-batch"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^5.0.0",
     "lenis": "^1.3.32",
     "three": "^0.188.0"
