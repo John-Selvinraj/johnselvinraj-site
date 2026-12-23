@@ -12,7 +12,7 @@ testimonial:
   name: "Bhuvana"
   role: "Founder, Anandhamaya"
   quote: "I had a tough time trusting freelancers due to my bad experiences with them in the past. However, when I decided to try my hand at website development, my friend recommended John to me. From the very first conversation, it was clear that John was different from other freelancers I had worked with. His ideas and proactive updates about the progress of the project were exactly what I needed. Thanks to him, my website turned out even better than I had imagined. I highly recommend him to anyone looking for a reliable and skilled freelancer."
-  avatar: "bhuvana.png"
+  avatar: "people/bhuvana.webp"
 ---
 
 ## Challenges

@@ -1,0 +1,87 @@
+---
+interface Props { title: string; fonts: string; theme: string; menu?: boolean; stage?: boolean; description?: string; share?: string }
+const pages = [['Case studies', '/case-studies/'], ['Client reviews', '/client-testimonials/'], ['Creative portfolio', 'https://dribbble.com/john-selvinraj']];
+const { title, fonts, theme, menu = false, stage = true, description, share = 'home' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site), image = new URL(`/images/share/${share}.jpg`, Astro.site), full = title.includes('John Selvinraj') ? title : `${title} | John Selvinraj`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {description ? (
+      <Fragment>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:title" content={full} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={image} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={full} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={image} />
+      </Fragment>
+    ) : <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content={theme} />
+    <title>{full}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />
+  </head>
+  <body style={`background:${theme}`}>
+    {stage && <canvas id="stage" aria-hidden="true"></canvas>}
+    <header class="bar">
+      <a href="/">John Selvinraj</a>
+      <div class="bar-end">
+        {menu && <nav class="menu" aria-label="Main">{pages.map(([label, href]) => <a href={href}>{label}</a>)}</nav>}
+        <a href="/contact-me/">Let's talk</a>
+        {menu && (
+          <details class="menu-small">
+            <summary aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg></summary>
+            <nav aria-label="Main">{pages.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+          </details>
+        )}
+      </div>
+    </header>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; }
+  html.lenis, html.lenis body { height: auto; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100lvh; display: block; }
+  .bar {
+    position: fixed; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between;
+    padding: 22px clamp(20px, 3vw, 44px); font-weight: 600; font-size: 16px;
+  }
+  .bar-end { display: flex; gap: 8px; position: relative; }
+  .menu { display: flex; gap: 8px; }
+  .menu-small { display: none; }
+  .menu-small summary { list-style: none; cursor: pointer; display: grid; place-items: center; width: 42px; height: 100%; background: #fff; border-radius: 10px; }
+  .menu-small summary::-webkit-details-marker { display: none; }
+  .menu-small nav { position: absolute; right: 0; top: calc(100% + 8px); background: #fff; border-radius: 14px; padding: 8px; display: grid; min-width: 200px; box-shadow: 0 10px 30px rgba(20, 5, 50, .3); }
+  .menu-small nav a { padding: 12px 14px; }
+  @media (max-width: 820px) { .menu { display: none; } .menu-small { display: block; } }
+  .bar a, .cap a { color: inherit; text-underline-offset: 4px; }
+  .cap a { text-decoration: none; font-weight: 700; }
+  .arrow { vertical-align: -0.2em; margin-left: 0.4em; transition: transform .2s; }
+  a:hover .arrow, .card:hover .arrow { transform: translateX(5px); }
+  @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
+  .bar a { text-decoration: none; padding: 6px 0; }
+  .bar a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  .cap {
+    position: fixed; z-index: 2; bottom: clamp(28px, 6vh, 64px); max-width: 25rem;
+    left: clamp(20px, 3vw, 44px); visibility: hidden; opacity: 0;
+    font-size: clamp(1rem, 1.15vw, 1.15rem); line-height: 1.45;
+  }
+  .cap.right { left: auto; right: clamp(20px, 3vw, 44px); }
+  .cap h1, .cap h2 { margin: 0 0 8px; font-size: clamp(1.35rem, 2vw, 1.8rem); line-height: 1.12; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+  .cap p { margin: 0; text-wrap: pretty; }
+  .cap p + p { margin-top: 10px; }
+  @media (max-width: 640px) { .cap, .cap.right { left: 20px; right: 20px; max-width: none; } }
+</style>

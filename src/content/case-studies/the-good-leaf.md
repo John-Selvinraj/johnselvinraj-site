@@ -1,5 +1,5 @@
 ---
-title: "403% Increase in E-commerce Conversion Ratio"
+title: "303% Increase in E-commerce Conversion Ratio"
 client: "The Good Leaf"
 contact: "Deepika, Founder"
 excerpt: "The Good Leaf is an e-commerce beauty store that is based in India. It specializes in creating value-added edible and beauty products utilizing Moringa."
@@ -12,7 +12,7 @@ testimonial:
   name: "Deepika"
   role: "Founder, The Good Leaf"
   quote: "We were having a bit of trouble with low conversions on our website, even though our products were doing well in retail. But thankfully, we got in touch with John who helped us switch from WooCommerce to Shopify, and basically rebuilt our entire website from scratch. Our website ended up being one of the highest converting ones on the whole Shopify e-commerce platform! We’re super happy with the results and owe a big thanks to John for all his hard work."
-  avatar: "deepika.png"
+  avatar: "people/deepika.webp"
 ---
 
 ## Challenges

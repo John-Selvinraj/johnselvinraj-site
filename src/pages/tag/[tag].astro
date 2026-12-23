@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import ArchiveLayout from '@layouts/ArchiveLayout.astro';
+import CaseHub from '../../concepts/CaseHub.astro';
 import { getCaseStudyCards, filterByTag } from '@lib/caseStudies';
 import { slugify } from '@lib/slug';
 
@@ -20,13 +20,8 @@ const tagSlug = Astro.params.tag as string;
 
 const all = await getCaseStudyCards();
 const filtered = filterByTag(all, tagSlug);
+// Tags are typed by hand in the case studies, so tidy the brand names for display.
+const label = ({ Hubspot: 'HubSpot', 'Linkedin Ads': 'LinkedIn Ads' } as Record<string, string>)[tagLabel] ?? tagLabel;
 ---
 
-<ArchiveLayout
-  title={`${tagLabel} — Case Studies`}
-  description={`Case studies tagged ${tagLabel}.`}
-  pageTitle={tagLabel}
-  caseStudies={filtered}
-  showFilters={true}
-  activeSkill={tagSlug}
-/>
+<CaseHub only={filtered.map((c) => c.slug)} heading={`${label} case studies`} title={`${label} Case Studies`} description={`${label} case studies by John Selvinraj, with the problem, the work and the results.`} />

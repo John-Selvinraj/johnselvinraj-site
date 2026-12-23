@@ -1,14 +1,4 @@
 ---
-import ArchiveLayout from '@layouts/ArchiveLayout.astro';
-import { getCaseStudyCards } from '@lib/caseStudies';
-
-const caseStudies = await getCaseStudyCards();
+import CaseHub from '../concepts/CaseHub.astro';
 ---
-
-<ArchiveLayout
-  title="Case Studies"
-  description="A selection of growth marketing engagements across SaaS, D2C, and B2B."
-  pageTitle="Case Studies"
-  caseStudies={caseStudies}
-  showFilters={true}
-/>
+<CaseHub title="Case Studies" description="13 companies, 13 problems solved. See how B2B, SaaS and ecommerce teams grew revenue, filled the pipeline and fixed HubSpot." />

@@ -12,7 +12,7 @@ testimonial:
   name: "Louis Garcia"
   role: "Founder, Media Garcia"
   quote: "John brings a rare combination of deep HubSpot expertise and exceptional client communication skills to the table. As InMobi's Account Manager, he consistently demonstrated the ability to translate complex technical solutions into clear, actionable strategies. His recognition as top performer for three consecutive months speaks to his impact, but what truly sets him apart is his ability to build lasting client relationships. He's exactly the kind of talent every HubSpot agency needs."
-  avatar: "louis-garcia.png"
+  avatar: "people/louis-garcia.webp"
 ---
 
 ## Challenges

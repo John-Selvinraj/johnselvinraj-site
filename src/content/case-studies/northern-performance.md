@@ -12,7 +12,7 @@ testimonial:
   name: "Kishore Balaraman"
   role: "Project Manager, Northern Performance"
   quote: "Great guy to work with. John gave a good start to the project and his work is much appreciated. Would be interested to work with him again."
-  avatar: "kishore-balaraman.png"
+  avatar: "people/kishore-balaraman.webp"
 ---
 
 ## Challenges

@@ -12,7 +12,7 @@ testimonial:
   name: "Jimmy Barranco"
   role: "Cofounder, Outomated"
   quote: "As a bootstrapped early stage startup, we sought a skilled marketer to take charge of our entire marketing efforts, while requiring minimal additional resources. We were fortunate to have John Selvinraj join our team, and his past experiences with SaaS companies proved invaluable in rapidly iterating and achieving channel market fit. His efficient and decisive approach was crucial to our success as an early stage startup. We highly value John’s contributions and would welcome the opportunity to work with him again in the future."
-  avatar: "jimmy-barranco.png"
+  avatar: "people/jimmy-barranco.webp"
 ---
 
 ## Challenges

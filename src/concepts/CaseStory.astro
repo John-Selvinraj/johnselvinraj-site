@@ -1,0 +1,139 @@
+---
+import Peak from './Peak.astro';
+import Arrow from './Arrow.astro';
+import { getEntry } from 'astro:content';
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+import AskJohn from './AskJohn.astro';
+import { CASES } from './caseCards';
+import { STORIES } from './caseStories';
+import { caseHref } from './caseHref';
+import { axis, show, trend } from './caseChart';
+import { THEMES } from './caseThemes';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const story = STORIES[slug], card = CASES.find((c) => c.slug === slug)!, next = CASES.find((c) => c.slug === story.next)!;
+const quote = (await getEntry('case-studies', slug))!.data.testimonial;
+const chart = story.chart, headline = card.result.slice(0, -1);
+const th = THEMES[slug];
+const [r0, r1, r2, r3] = th.rings;
+const look = `--r0:${r0};--r1:${r1};--r2:${r2};--r3:${r3};--on:${th.on};--soft:${th.soft};--pale:${th.pale};--line:${th.line}`;
+const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) : 0;
+---
+<ConceptLayout menu stage={false} title={`${card.client}: ${headline}`} description={`${card.title}. ${story.intro}`} share={slug} theme={r0} fonts="family=Big+Shoulders+Display:wght@900&family=Bricolage+Grotesque:wght@500;700">
+  <main class="story" style={look}>
+    <header class="hero" data-art={slug} data-at="0.7">
+      <canvas aria-hidden="true"></canvas>
+      <div class="say">
+        <h1 class={card.title.length > 36 ? 'long' : ''}>{card.title}</h1>
+        <p>{story.intro}</p>
+        <p class="hush">{card.result}</p>
+        <ul>{card.kpis.map(([value, label]) => <li><b>{value}</b> {label}</li>)}</ul>
+      </div>
+    </header>
+
+    <section class="problem">
+      <h2>{story.problem.title}</h2>
+      <div>{story.problem.text.map((t) => <p>{t}</p>)}</div>
+    </section>
+
+    <section class="moves">
+      <h2>What we did</h2>
+      {story.moves.map((m) => (
+        <article data-art={m.art}>
+          <canvas aria-hidden="true"></canvas>
+          <div><h3>{m.title}</h3><p>{m.text}</p></div>
+        </article>
+      ))}
+    </section>
+
+    {chart && (
+      <section class="proof">
+        <h2>{chart.title}</h2>
+        <figure>
+          {chart.kind === 'line' ? (
+            <div class="plot" data-plot data-names={JSON.stringify(chart.labels)} data-values={JSON.stringify(chart.values.map((v) => show(v, chart.unit)))}>
+              {chart.ticks.map((v) => <span class="y" style={`bottom:${(v / chart.ceiling) * 100}%`}>{show(v, chart.unit)}</span>)}
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d={trend(chart.values, chart.ceiling) + 'L100 100L0 100Z'} /><path class="trend" d={trend(chart.values, chart.ceiling)} /></svg>
+              <Peak values={chart.values} ceiling={chart.ceiling} unit={chart.unit} />
+              <i class="cross" hidden></i><b class="tip" hidden></b>
+            </div>
+            <div class="x" aria-hidden="true">{axis(chart.labels).map(({ text, at }) => <span style={`left:${at}%`}>{text}</span>)}</div>
+            <figcaption>{chart.note}</figcaption>
+            <details><summary>See the numbers</summary><table><thead><tr><th>Month</th><th>{chart.column}</th></tr></thead><tbody>{chart.values.map((v, i) => <tr><td>{chart.labels[i]}</td><td>{show(v, chart.unit)}</td></tr>)}</tbody></table></details>
+          ) : (
+            <ul class="rows">{chart.bars.map(([label, v, shown]) => <li><span>{label}</span><i style={`--w:${Math.max(0.6, (v / most) * 100)}%`}></i><b>{shown}</b></li>)}</ul>
+            <figcaption>{chart.note}</figcaption>
+          )}
+        </figure>
+      </section>
+    )}
+
+    {quote && (
+      <section class="quote">
+        <h2>“{story.pull}”</h2>
+        <figure>
+          <blockquote>{quote.quote}</blockquote>
+          <figcaption>{quote.avatar && <img src={`/images/${quote.avatar}`} alt="" width="104" height="104" loading="lazy" />}<span><b>{quote.name}</b>{quote.role}</span></figcaption>
+        </figure>
+      </section>
+    )}
+
+    <a class="next" href={caseHref(next.slug)} data-art={next.slug}>
+      <canvas aria-hidden="true"></canvas>
+      <span><small>Next case study</small><strong>{next.title}</strong><em>{next.cta}<Arrow /></em></span>
+    </a>
+    <AskJohn />
+  </main>
+</ConceptLayout>
+<script>
+  import { drawCards } from './caseArt';
+  drawCards();
+  const plot = document.querySelector<HTMLElement>('[data-plot]');
+  if (plot) {
+    const values: string[] = JSON.parse(plot.dataset.values!), names: string[] = JSON.parse(plot.dataset.names!), n = values.length - 1, cross = plot.querySelector<HTMLElement>('.cross')!, tip = plot.querySelector<HTMLElement>('.tip')!;
+    const show = (e: PointerEvent) => {
+      const r = plot.getBoundingClientRect(), i = Math.max(0, Math.min(n, Math.round(((e.clientX - r.left) / r.width) * n))), at = (i / n) * 100;
+      cross.style.left = tip.style.left = `${at}%`; tip.textContent = `${names[i]}: ${values[i]}`; tip.style.translate = `${-at}% 0`; cross.hidden = tip.hidden = false;
+    };
+    plot.addEventListener('pointermove', show); plot.addEventListener('pointerdown', show); plot.addEventListener('pointerleave', () => { cross.hidden = tip.hidden = true; });
+  }
+</script>
+<style is:global>
+  body { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; color: #17121F; }
+  .bar { position: absolute; } .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
+  .story { --side: max(clamp(20px, 5.5vw, 88px), calc(50vw - 640px)); background: #fff; font-size: clamp(1.125rem, 1.35vw, 1.3rem); line-height: 1.6; }
+  .story h1, .story section h2 { font: 900 clamp(2.7rem, 5.6vw, 5.2rem)/0.95 'Big Shoulders Display', sans-serif; text-transform: uppercase; text-wrap: balance; margin: 0; }
+  .story section.ask h2 { font-size: clamp(2.5rem, 5.6vw, 4.8rem); }
+  .story p { text-wrap: pretty; } .story canvas { display: block; background: var(--r0); }
+  .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hero { position: relative; color: var(--on); background: var(--r0); min-height: min(100svh, 860px); display: flex; align-items: center; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .say { position: relative; width: 41%; padding: 110px 0 60px var(--side); } .say h1 { font-size: clamp(3rem, 6.4vw, 6.2rem); line-height: 0.92; } .say h1.long { font-size: clamp(2.7rem, 5.3vw, 5.2rem); } .say p { margin: 22px 0 0; }
+  .say ul { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; font-size: 1rem; line-height: 1.3; } .say li b { display: block; font-size: clamp(1.7rem, 2.5vw, 2.3rem); line-height: 1.1; color: var(--soft); margin-bottom: 5px; }
+  .problem { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 6vw, 96px); padding: clamp(72px, 10vw, 150px) var(--side); }
+  .problem p { margin: 0 0 1.1em; max-width: 36em; } .problem p:last-child { margin: 0; }
+  .moves { background: var(--pale); padding: clamp(64px, 8vw, 120px) var(--side); }
+  .moves article { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 88px); margin-top: clamp(40px, 5vw, 72px); } .moves article:nth-of-type(even) canvas { order: 1; }
+  .moves canvas { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; } .moves h3 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; margin: 0 0 14px; } .moves p { margin: 0; max-width: 32em; }
+  .proof { padding: clamp(72px, 9vw, 130px) var(--side); } .proof figure { margin: clamp(36px, 4vw, 60px) 0 0; font-size: 1rem; }
+  .plot { position: relative; height: clamp(240px, 32vw, 440px); margin: 0 14px 0 62px; border-bottom: 1px solid #8A8499; touch-action: pan-y; } .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .area { fill: var(--line); opacity: .14; } .trend { fill: none; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .y { position: absolute; left: -62px; right: 0; height: 0; color: #5B5068; line-height: 0; } .y::after { content: ''; position: absolute; left: 62px; right: 0; top: 0; border-top: 1px solid #E6E3EE; }
+  .end { position: absolute; font-weight: 700; font-size: 1.35rem; line-height: 1; } .plot:hover .end { visibility: hidden; }
+  .cross { position: absolute; inset: 0 auto 0; width: 1px; background: #17121F; } .tip { position: absolute; top: 0; background: #17121F; color: #fff; padding: 7px 12px; border-radius: 8px; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+  .x { position: relative; height: 40px; margin: 0 14px 0 62px; color: #5B5068; } .x span { position: absolute; top: 8px; white-space: nowrap; transform: translateX(-50%); }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 1.15rem; } .rows li { display: grid; grid-template-columns: 13rem 1fr 7rem; align-items: center; gap: 20px; } .rows i { display: block; height: clamp(34px, 4vw, 54px); background: linear-gradient(var(--line) 0 0) left / var(--w) 100% no-repeat; border-radius: 4px; } .rows b { font-size: 1.35rem; }
+  .proof figcaption { color: #5B5068; margin-top: 12px; } .proof details { margin-top: 10px; } .proof summary { cursor: pointer; font-weight: 700; padding: 6px 0; } .proof td, .proof th { text-align: left; padding: 5px 40px 5px 0; }
+  .quote { background: radial-gradient(circle at 74% 62%, var(--r3) 0 24%, var(--r2) 24.1% 46%, var(--r1) 46.1% 70%, var(--r0) 70.1%); color: var(--on); display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: clamp(36px, 6vw, 96px); padding: clamp(72px, 9vw, 130px) var(--side); }
+  .quote figure { margin: 0; } .quote blockquote { position: relative; margin: 0; background: #fff; color: #17121F; border-radius: 24px; padding: clamp(24px, 3vw, 44px); text-wrap: pretty; white-space: pre-line; }
+  .quote blockquote::after { content: ''; position: absolute; left: 44px; top: calc(100% - 1px); border: solid transparent; border-width: 26px 34px 0 0; border-top-color: #fff; }
+  .quote figcaption { display: flex; align-items: center; gap: 18px; margin-top: 38px; line-height: 1.35; } .quote img { border-radius: 50%; border: 5px solid #fff; } .quote figcaption b { display: block; font-size: 1.15em; }
+  .next { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; color: inherit; text-decoration: none; background: #fff; } .next canvas { width: 100%; aspect-ratio: 16 / 10; } .next > span { padding: 40px var(--side); display: block; }
+  .next small { font-size: 1.05rem; color: #5B5068; display: block; } .next strong { display: block; font-size: clamp(1.7rem, 3.2vw, 2.9rem); line-height: 1.08; letter-spacing: -0.02em; margin: 8px 0 24px; text-wrap: balance; } .next em { font-style: normal; font-weight: 700; } .next:focus-visible { outline: 5px solid var(--line); outline-offset: -5px; }
+  @media (max-width: 900px) {
+    .hero { display: block; min-height: 0; } .hero canvas { position: static; height: auto; aspect-ratio: 1; padding-top: 0; } .hero { padding-top: 70px; } .say { width: auto; padding: 26px var(--side) 52px; } .say ul { gap: 14px; }
+    .problem, .moves article, .quote, .next { grid-template-columns: 1fr; } .moves article { gap: 22px; } .moves article:nth-of-type(even) canvas { order: 0; } .next > span { padding-block: 32px 48px; }
+  }
+  @media (max-width: 620px) { .x span:nth-child(even) { display: none; } .rows li { grid-template-columns: 1fr auto; row-gap: 6px; } .rows i { grid-column: 1 / -1; grid-row: 2; } .plot, .x { margin-left: 52px; } .y { left: -52px; } .y::after { left: 52px; } }
+</style>

@@ -12,7 +12,7 @@ testimonial:
   name: "Tilo Weigandt"
   role: "Cofounder, Vaultree"
   quote: "John is a fantastic digital marketing professional that I can recommend to anyone looking for demand gen, social media management, marketing ops, SEO, and many more. He is easy to work with, communication is brilliant, he's a fast executor, good strategic thinker, and the quality of his work is outstanding!"
-  avatar: "tilo.png"
+  avatar: "people/tilo.webp"
 ---
 
 ## Challenges

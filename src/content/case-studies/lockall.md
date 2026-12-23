@@ -12,7 +12,7 @@ testimonial:
   name: "Jonathan Ben Harroche"
   role: "Cofounder, Kick Digital"
   quote: "John helped us streamline our Hubspot workflows and reporting, reducing sales outreach time and gaining valuable insights into user segments from referral partners across B2B and B2C pipelines. His expertise, attention to detail, and dedication to our success were invaluable. Highly recommended."
-  avatar: "jonathan.png"
+  avatar: "people/jonathan.webp"
 ---
 
 ## Challenges

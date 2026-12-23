@@ -1,0 +1,97 @@
+---
+import Arrow from './Arrow.astro';
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+import { CASES, GOALS, sizes, type Goal } from './caseCards';
+import AskJohn from './AskJohn.astro';
+import { caseHref } from './caseHref';
+/** Leave out `only` for every case study with goal filters. */
+interface Props { only?: string[]; heading?: string; title: string; description: string }
+const { only, heading, title, description } = Astro.props;
+const shown = only ? CASES.filter((c) => only.includes(c.slug)) : CASES;
+const size = sizes(shown.length);
+const places = [['Asia', '/asia/'], ['Australia', '/australia/'], ['Europe', '/europe/'], ['North America', '/north-america/']];
+const goals = Object.entries(GOALS) as [Goal, string][];
+const skills = [['CRO', 'cro'], ['Email marketing', 'email-marketing'], ['Google Ads', 'google-ads'], ['HubSpot', 'hubspot'], ['LinkedIn Ads', 'linkedin-ads'], ['Meta Ads', 'meta-ads'], ['SaaS', 'saas'], ['SEO', 'seo'], ['Social media', 'social-media'], ['Web development', 'web-development']];
+---
+<ConceptLayout menu stage={false} title={title} description={description} share="case-studies" theme="#34127A" fonts="family=Big+Shoulders+Display:wght@900&family=Bricolage+Grotesque:wght@500;700">
+  <main class="cases">
+    <header class="top">
+      {heading ? <h1>{heading}</h1> : <h1><span>{CASES.length} companies.</span> <span>{CASES.length} problems solved.</span></h1>}
+      <p>{heading ? <a href="/case-studies/">See all case studies<Arrow /></a> : 'Which one sounds like yours?'}</p>
+    </header>
+    {!only && <div class="pick" role="group" aria-label="Show case studies by goal">
+      <div>
+        <button type="button" data-goal="all" aria-pressed="true">All</button>
+        {goals.map(([key, label]) => <button type="button" data-goal={key} aria-pressed="false">{label}</button>)}
+      </div>
+    </div>}
+    {!only && <p class="hush" aria-live="polite" data-count></p>}
+    <div class="grid">
+      {shown.map((c, i) => (
+        <article class={`card ${size[i]}`} data-art={c.slug} data-goals={c.goals.join(' ')}>
+          <canvas aria-hidden="true"></canvas>
+          <div class="body">
+            <p class="who"><b>{c.client}</b> {c.kind}</p>
+            <h2>{c.title}</h2>
+            <p class="hush">{c.result}</p>
+            <ul>{c.kpis.map(([value, label]) => <li><b>{value}</b> {label}</li>)}</ul>
+            <a href={caseHref(c.slug)}>{c.cta}<Arrow /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <AskJohn />
+    <nav class="skills" aria-label="Case studies by skill and place"><h2>Browse by skill</h2>{skills.map(([label, slug]) => <a href={`/tag/${slug}/`}>{label}</a>)}<h2>Browse by place</h2>{places.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+  </main>
+</ConceptLayout>
+<script>
+  import { drawCards } from './caseArt';
+  import { sizes } from './caseCards';
+  drawCards();
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-goal]')], cards = [...document.querySelectorAll<HTMLElement>('.card')], count = document.querySelector<HTMLElement>('[data-count]');
+  const pick = (goal: string, move: boolean) => {
+    const on = cards.filter((c) => goal === 'all' || c.dataset.goals!.split(' ').includes(goal)), size = sizes(on.length);
+    cards.forEach((c) => { c.hidden = !on.includes(c); c.classList.remove('lead', 'half', 'third'); }); on.forEach((c, i) => c.classList.add(size[i]));
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.goal === goal)));
+    if (count) count.textContent = `${on.length} case ${on.length === 1 ? 'study' : 'studies'} shown`;
+    history.replaceState(null, '', goal === 'all' ? location.pathname : `?goal=${goal}`);
+    const bar = document.querySelector<HTMLElement>('.pick')!, grid = document.querySelector<HTMLElement>('.grid')!, y = grid.offsetTop - bar.offsetHeight - 24;
+    if (move && scrollY > y) scrollTo({ top: y });
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => pick(b.dataset.goal!, true)));
+  const first = new URLSearchParams(location.search).get('goal'); if (first && buttons.some((b) => b.dataset.goal === first)) pick(first, false);
+</script>
+<style is:global>
+  body { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; color: #17121F; }
+  .bar { position: absolute; }
+  .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
+  .cases { --side: clamp(20px, 3vw, 44px); background: #EFEAFB; }
+  .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .top { background: radial-gradient(circle at 50% 118%, #E8465A 0 24%, #A8267F 24.1% 44%, #5E1A92 44.1% 68%, #34127A 68.1%); color: #fff; text-align: center; padding: clamp(120px, 17vh, 170px) var(--side) clamp(56px, 8vh, 84px); }
+  .top h1 { font: 900 clamp(3.1rem, 9vw, 7.6rem)/0.92 'Big Shoulders Display', sans-serif; text-transform: uppercase; margin: 0; }
+  .top h1 span { display: block; } .top h1 span + span { color: #FFE27A; }
+  .top p { font-size: clamp(1.15rem, 1.7vw, 1.5rem); margin: 22px 0 0; } .top p a { color: inherit; font-weight: 700; text-decoration: none; }
+  .pick { position: sticky; top: 0; z-index: 2; background: #34127A; }
+  .pick div { display: flex; justify-content: safe center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px var(--side); }
+  .pick button { flex: none; font: inherit; font-weight: 700; font-size: 1rem; color: #fff; background: #55309F; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; }
+  .pick button:hover { background: #6B45BA; } .pick button[aria-pressed='true'] { background: #FFE27A; color: #17121F; }
+  .pick button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .grid { max-width: 1360px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) var(--side); display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(20px, 2.2vw, 32px); }
+  .card { position: relative; background: #fff; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; grid-column: span 2; }
+  .card[hidden] { display: none; }
+  .card.half { grid-column: span 3; } .card.lead { grid-column: 1 / -1; flex-direction: row; }
+  .card canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: #34127A; } .card.half canvas { aspect-ratio: 16 / 10.5; } .card.lead canvas { width: 62%; aspect-ratio: 16 / 10; flex: none; }
+  .body { display: flex; flex-direction: column; flex: 1; padding: clamp(20px, 2vw, 30px); font-size: 1.0625rem; line-height: 1.45; } .card.lead .body { justify-content: center; padding: clamp(24px, 3.4vw, 52px); }
+  .body p { margin: 0; } .who { color: #5B5068; } .who b { color: #17121F; margin-right: 6px; }
+  .body h2 { font-size: clamp(1.35rem, 1.75vw, 1.6rem); line-height: 1.18; letter-spacing: -0.015em; margin: 8px 0 0; text-wrap: balance; } .card.lead h2 { font-size: clamp(1.6rem, 2.9vw, 2.6rem); line-height: 1.08; }
+  .body ul { list-style: none; margin: 20px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 0.95rem; line-height: 1.3; color: #4A4056; }
+  .body li b { display: block; font-size: 1.6rem; line-height: 1.1; letter-spacing: -0.02em; color: #17121F; margin-bottom: 4px; } .card.lead ul { margin: 30px 0 34px; } .card.lead li b { font-size: 2.1rem; }
+  .body a { margin-top: auto; align-self: flex-start; font-weight: 700; color: inherit; text-decoration: none; } .card.lead .body a { margin-top: 0; }
+  .body a::after { content: ''; position: absolute; inset: 0; border-radius: 20px; } .body a:focus-visible { outline: none; } .body a:focus-visible::after { outline: 4px solid #5E1A92; outline-offset: -4px; }
+  .skills { background: #0A0838; color: #D9D6F5; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; padding: 28px var(--side) 34px; } .skills h2 + a ~ h2 { margin-top: 18px; } .skills h2 { width: 100%; text-align: center; font-size: 1rem; margin: 0 0 6px; color: #fff; } .skills a { color: inherit; text-decoration: none; padding: 6px 0; } .skills a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 1000px) { .card, .card.half { grid-column: span 3; } }
+  @media (max-width: 700px) {
+    .card, .card.half, .card.lead { grid-column: 1 / -1; flex-direction: column; } .card.lead canvas { width: 100%; } .card canvas, .card.half canvas, .card.lead canvas { aspect-ratio: 1; }
+    .body ul, .card.lead ul { margin: 18px 0 22px; } .card.lead li b { font-size: 1.6rem; }
+  }
+</style>

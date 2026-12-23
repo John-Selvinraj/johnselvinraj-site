@@ -1,0 +1,32 @@
+---
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+const caps: [number, number, string, string, string?][] = [
+  [0, 0.07, 'Agency results.', 'One marble runs the whole machine. Scroll to let go.'],
+  [0.1, 0.27, '132 workflows into two', 'InMobi’s nurture system was a knot. Two master workflows now do the job.', 'inmobi'],
+  [0.33, 0.55, 'A funnel that doesn’t leak', 'The Good Leaf’s e-commerce conversion rose 403% after a full Shopify rebuild.', 'the-good-leaf'],
+  [0.64, 0.79, 'Start small, pick your angle', 'Mage Data was bootstrapped, selling against IBM and Informatica.'],
+  [0.84, 0.925, 'Goliath went down', '$1.8 million in new ARR.', 'mage-data'],
+  [0.96, 1, 'Need an operator who can ship?', 'Available for fractional engagements and project-based scopes.', 'contact-me'],
+];
+---
+<ConceptLayout title="One Marble" theme="#A9CFC6" fonts="family=Figtree:wght@500;600;800">
+  <main style="height:2000vh">
+    {caps.map(([from, to, h, p, slug], i) => {
+      const H = i ? 'h2' : 'h1';
+      return (
+        <section class="cap" data-from={from} data-to={to}>
+          <H>{h}</H><p>{p}</p>
+          {slug && <p><a href={`/${slug}/`}>{slug === 'contact-me' ? 'Get in touch' : 'Read the case study'}</a></p>}
+        </section>
+      );
+    })}
+  </main>
+</ConceptLayout>
+<style>
+  :global(body) { font-family: Figtree, sans-serif; font-weight: 500; color: #17212B; }
+  :global(.cap) { background: #F7F5F0; padding: 18px 22px 20px; border-radius: 6px; max-width: 22rem; }
+</style>
+<script>
+  import { run } from '../../concepts/one-marble';
+  run();
+</script>

@@ -1,0 +1,33 @@
+---
+const concepts = [
+  ['original', 'Original', 'The illustrated world, now with your five clients.', '#F0442E', '#fff'],
+  ['stack', 'The Stack', 'Each company’s product, with the tools that grew it plugged in.', '#1238C9', '#fff'],
+  ['rocket', 'Lift-off', 'Scroll to launch. Every client is further out than the last.', '#0B1140', '#fff'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" /><title>No Bottom, three ways | John Selvinraj</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main>
+      {concepts.map(([slug, name, line, bg, fg]) => (
+        <a href={slug === 'stack' ? '/' : `/concepts/${slug}/`} style={`background:${bg};color:${fg}`}><h2>{name}</h2><p>{line}</p></a>
+      ))}
+    </main>
+  </body>
+</html>
+<style>
+  body { margin: 0; font-family: Archivo, sans-serif; }
+  main { min-height: 100vh; display: grid; grid-template-columns: repeat(3, 1fr); }
+  a { display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 3vw, 48px); text-decoration: none; }
+  a:focus-visible { outline: 4px solid currentColor; outline-offset: -12px; }
+  h2 { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1; letter-spacing: -0.03em; }
+  a:hover h2 { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
+  p { margin: 0; min-height: 5.6em; max-width: 34ch; font-weight: 500; font-size: 1.1rem; line-height: 1.4; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } p { min-height: 0; } }
+</style>

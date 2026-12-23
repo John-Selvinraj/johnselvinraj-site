@@ -1,0 +1,43 @@
+---
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+const caps = [
+  ['Solo marketer.', 'Keep scrolling. Nothing here is going to move except you. The red one is me.', true],
+  ['Agency results.', 'Same shards, same places. You walked round to the other side.'],
+  ['InMobi had 132 nurture workflows.', 'Nobody could maintain them, and lead status kept going wrong.'],
+  ['Two master workflows replaced them.', '85% less HubSpot complexity and accurate lead status tracking.', false, 'inmobi'],
+  ['100ms had won Indian EdTech.', 'Next came the US market, with longer sales cycles and no proven channel.'],
+  ['ARR grew 348%.', '$1.6 million in new US pipeline, with cost per lead down 71%.', false, '100ms'],
+  ['Mage Data was the David.', 'Bootstrapped, selling against IBM and Informatica.'],
+  ['$1.8 million in new ARR.', 'Competitor campaigns, long-tail search and account-based marketing.', false, 'mage-data'],
+  ['LambdaTest was losing users.', 'Sign-ups were strong. Staying was the problem.'],
+  ['Voluntary churn fell 88%.', 'Win-back campaigns returned 23% of the customers who had left.', false, 'lambdatest'],
+  ['Scattered growth efforts?', 'You might be standing in the wrong place.'],
+  ['Let’s find the angle.', 'Available for fractional engagements and project-based scopes.', false, 'contact-me'],
+] as [string, string, boolean?, string?][];
+---
+<ConceptLayout title="Point of View" theme="#2B46DB" fonts="family=Anton&family=Archivo:wght@500;600;700">
+  <main style="height:2300vh">
+    {caps.map(([h, p, main, slug], i) => {
+      const H = main ? 'h1' : 'h2';
+      return (
+        <section class:list={['cap', { right: i % 2 }]}>
+          <H>{h}</H><p>{p}</p>
+          {slug && <p><a href={`/${slug}/`}>{slug === 'contact-me' ? 'Get in touch' : 'Read the case study'}</a></p>}
+        </section>
+      );
+    })}
+  </main>
+  <svg class="dial" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="22" fill="none" stroke="currentColor" stroke-width="2" />
+    <g id="dial" style="transform-origin:24px 24px"><circle cx="24" cy="39" r="4.5" fill="#FF3B1D" /></g>
+    <rect x="20" y="20" width="8" height="8" fill="currentColor" />
+  </svg>
+</ConceptLayout>
+<style>
+  :global(body) { font-family: Archivo, sans-serif; font-weight: 500; color: #fff; }
+  .dial { position: fixed; z-index: 3; top: 16px; left: 50%; width: 44px; margin-left: -22px; }
+</style>
+<script>
+  import { run } from '../../concepts/point-of-view';
+  run();
+</script>

@@ -12,7 +12,7 @@ testimonial:
   name: "Jay Singh"
   role: "Cofounder, LambdaTest"
   quote: "We were experiencing significant drops in user retention due to voluntary churn, and John took a deep dive into our data to identify the root causes. Through his meticulous analysis, he was able to develop customized automations and solutions that effectively reduced churn and successfully won back previously lost users."
-  avatar: "jay-singh.png"
+  avatar: "people/jay-singh.webp"
 ---
 
 ## Challenges

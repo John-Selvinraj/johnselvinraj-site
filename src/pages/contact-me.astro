@@ -1,108 +1,40 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro';
-import Button from '@components/atoms/Button.astro';
-import SocialIcon from '@components/atoms/SocialIcon.astro';
+import { Image } from 'astro:assets';
+import Arrow from '../concepts/Arrow.astro';
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+import portrait from '../concepts/zoom/john.webp';
 ---
-
-<BaseLayout
-  title="Let's Talk"
-  description="Available for fractional marketing engagements and project-based scopes. Reach out via Upwork, LinkedIn, or email."
->
-  <section class="contact section">
-    <div class="container contact__inner">
-      <p class="contact__eyebrow">Contact</p>
-      <h1 class="contact__title">Let's Talk.</h1>
-      <p class="contact__lede">
-        The fastest way to reach me is Upwork for contract work or LinkedIn for
-        everything else. Happy to chat about your growth goals, audit your
-        current setup, or explore a fractional engagement.
-      </p>
-
-      <div class="contact__ctas">
-        <Button
-          href="https://www.upwork.com/freelancers/johnselvinraj"
-          variant="primary"
-          external
-        >
-          Hire me on Upwork
-        </Button>
-        <Button
-          href="https://www.linkedin.com/in/johnselvinraj/"
-          variant="ghost"
-          external
-        >
-          Connect on LinkedIn
-        </Button>
-      </div>
-
-      <div class="contact__channels">
-        <h3>Or reach out directly</h3>
-        <div class="contact__socials">
-          <SocialIcon network="email" href="mailto:hello@johnselvinraj.com" />
-          <SocialIcon network="linkedin" href="https://www.linkedin.com/in/johnselvinraj/" />
-          <SocialIcon network="upwork" href="https://www.upwork.com/freelancers/johnselvinraj" />
-          <SocialIcon network="dribbble" href="https://dribbble.com/johnselvinraj" />
-        </div>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
-
-<style>
-  .contact {
-    padding-block: var(--space-section);
-  }
-
-  .contact__inner {
-    max-width: 720px;
-    text-align: center;
-  }
-
-  .contact__eyebrow {
-    margin: 0 0 var(--space-sm);
-    font-size: 0.9rem;
-    font-weight: var(--weight-semibold);
-    color: var(--color-accent);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  .contact__title {
-    margin: 0 0 var(--space-md);
-    font-size: var(--text-h1);
-  }
-
-  .contact__lede {
-    font-size: 1.15rem;
-    color: var(--color-text);
-    margin-bottom: var(--space-xl);
-  }
-
-  .contact__ctas {
-    display: flex;
-    gap: var(--space-sm);
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: var(--space-xl);
-  }
-
-  .contact__channels {
-    padding-top: var(--space-xl);
-    border-top: 1px solid var(--color-border);
-  }
-
-  .contact__channels h3 {
-    margin-bottom: var(--space-md);
-    font-size: 1rem;
-    color: var(--color-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: var(--weight-semibold);
-  }
-
-  .contact__socials {
-    display: flex;
-    justify-content: center;
-    gap: var(--space-sm);
-  }
+<ConceptLayout menu stage={false} title="Let's Talk" description="Available for fractional and full time engagements. Reach John Selvinraj on Upwork, LinkedIn or by email." share="contact" theme="#34127A" fonts="family=Big+Shoulders+Display:wght@900&family=Bricolage+Grotesque:wght@500;700">
+  <main class="contact">
+    <Image src={portrait} alt="John Selvinraj" width={440} height={440} loading="eager" />
+    <h1>Let's talk</h1>
+    <p>Available for fractional and full time engagements.</p>
+    <ul>
+      <li><a class="first" href="https://www.upwork.com/freelancers/~01eb4e9b48944118bb">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#14A800" d="M18.561 13.158c-1.102 0-2.135-.467-3.074-1.227l.228-1.076.008-.042c.207-1.143.849-3.06 2.839-3.06 1.492 0 2.703 1.212 2.703 2.703-.001 1.489-1.212 2.702-2.704 2.702zm0-8.14c-2.539 0-4.51 1.649-5.31 4.366-1.22-1.834-2.148-4.036-2.687-5.892H7.828v7.112c-.002 1.406-1.141 2.546-2.547 2.548-1.405-.002-2.543-1.143-2.545-2.548V3.492H0v7.112c0 2.914 2.37 5.303 5.281 5.303 2.913 0 5.283-2.389 5.283-5.303v-1.19c.529 1.107 1.182 2.229 1.974 3.221l-1.673 7.873h2.797l1.213-5.71c1.063.679 2.285 1.109 3.686 1.109 3 0 5.439-2.452 5.439-5.45 0-3-2.439-5.439-5.439-5.439z" /></svg>
+        <span><b>Hire me on Upwork<Arrow /></b>Top Rated Plus | 100% Job Success</span></a></li>
+      <li><a href="https://www.linkedin.com/in/john-selvinraj/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#0A66C2" /><path fill="#fff" d="M5 9.5h3V19H5zM6.5 4.8a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM10 9.5h2.9v1.3c.5-.9 1.6-1.6 3-1.6 3 0 3.6 1.9 3.6 4.5V19h-3v-4.700c0-1.200 0-2.600-1.600-2.600s-1.900 1.200-1.900 2.500V19h-3z" /></svg>
+        <span><b>Find me on LinkedIn<Arrow /></b>For everything else</span></a></li>
+      <li><a href="mailto:jselvinraj5@gmail.com">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect y="3" width="24" height="18" rx="4" fill="#E8465A" /><path d="m4 8 8 6 8-6" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <span><b>Send me an email<Arrow /></b>jselvinraj5@gmail.com</span></a></li>
+    </ul>
+  </main>
+</ConceptLayout>
+<style is:global>
+  body { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; color: #17121F; }
+  .bar { position: absolute; } .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
+  .contact { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 104px clamp(20px, 3vw, 44px) 56px; background: radial-gradient(circle at 50% 34%, #E8465A 0 23%, #A8267F 23.1% 42%, #5E1A92 42.1% 66%, #34127A 66.1%); }
+  .contact img { width: clamp(150px, 25vh, 250px); height: auto; border-radius: 50%; border: 7px solid #fff; background: #FFB347; }
+  .contact h1 { font: 900 clamp(4rem, 11vw, 8.6rem)/0.92 'Big Shoulders Display', sans-serif; text-transform: uppercase; color: #FFE27A; margin: 22px 0 0; }
+  .contact > p { font-size: clamp(1.15rem, 1.7vw, 1.4rem); margin: 14px 0 0; text-wrap: balance; }
+  .contact ul { list-style: none; padding: 0; margin: clamp(30px, 5vh, 52px) 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; max-width: 1140px; }
+  .contact li a { display: flex; align-items: center; gap: 16px; height: 100%; text-align: left; background: #fff; color: #5B5068; border-radius: 18px; padding: 24px 22px; text-decoration: none; line-height: 1.4; transition: transform .2s; }
+  .contact li a:hover { transform: translateY(-4px); } .contact li a:focus-visible { outline: 4px solid #17121F; outline-offset: -8px; }
+  .contact li svg:not(.arrow) { width: 42px; height: 42px; flex: none; } .contact b { display: block; white-space: nowrap; color: #17121F; font-size: 1.15rem; }
+  .contact .first { background: #FFE27A; color: #4A3D12; }
+  @media (max-width: 960px) { .contact ul { grid-template-columns: 1fr; max-width: 460px; } }
+  @media (max-width: 960px) { .contact { background: radial-gradient(circle at 50% 210px, #E8465A 0 150px, #A8267F 151px 270px, #5E1A92 271px 420px, #34127A 421px); } }
+  @media (prefers-reduced-motion: reduce) { .contact li a { transition: none; } }
 </style>

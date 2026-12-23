@@ -13,14 +13,14 @@ interface Props {
 
 const {
   title,
-  description = 'Data-driven marketing operator with 6+ years building and running successful growth campaigns for SaaS and D2C brands.',
+  description = 'AI native marketing operator for B2B and SaaS. Paid ads, SEO, HubSpot and lifecycle marketing, measured in pipeline and revenue.',
   ogImage,
   noindex = false,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const fullTitle = title.includes('John Selvinraj') ? title : `${title} | John Selvinraj`;
-const ogImageUrl = ogImage ? imageUrl(ogImage) : imageUrl('og-default.png');
+const ogImageUrl = new URL(ogImage ? imageUrl(ogImage) : '/images/share/home.jpg', Astro.site);
 ---
 
 <!doctype html>

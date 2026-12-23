@@ -1,0 +1,18 @@
+---
+import ZoomLayout from '@layouts/ZoomLayout.astro';
+const caps: [string, string, string?][] = [
+  ['Marketing operator for SaaS and D2C', 'Scroll for lift-off.'],
+  ['100ms', 'Live video, launched into the US market. $1.6 million in new pipeline.', '100ms'],
+  ['Alli AI', 'Organic traffic up 377%, demo bookings up 163%.', 'alli-ai'],
+  ['Mage Data', 'Bootstrapped, and through the gap between two giants.', 'mage-data'],
+  ['InMobi', '132 nurture workflows straightened into two.', 'inmobi'],
+  ['Scoop Solar', 'Solar software with 30% more pipeline and 45% less manual work.', 'scoop-solar'],
+  ['Where do you want to go?', 'Or keep scrolling and go round again.', 'contact-me'],
+];
+---
+<ZoomLayout title="No Bottom: Lift-off" theme="#FF9A5A" font="Big Shoulders Display" weights="900" caps={caps} />
+<script>
+  import { run } from '../../concepts/zoom/engine';
+  import { rocket } from '../../concepts/zoom/rocket';
+  run(rocket);
+</script>

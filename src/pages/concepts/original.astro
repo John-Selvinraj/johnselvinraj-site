@@ -1,0 +1,18 @@
+---
+import ZoomLayout from '@layouts/ZoomLayout.astro';
+const caps: [string, string, string?][] = [
+  ['Marketing operator for SaaS and D2C', 'Scroll into the full stop.'],
+  ['100ms', 'ARR grew 348%, with $1.6 million in new US pipeline.', '100ms'],
+  ['Alli AI', 'ARR grew 156% in 15 months. Organic traffic rose 377%.', 'alli-ai'],
+  ['Mage Data', 'Bootstrapped, up against IBM and Informatica.', 'mage-data'],
+  ['InMobi', '132 nurture workflows became two master workflows, with accurate lead status.', 'inmobi'],
+  ['Scoop Solar', 'A pipeline up 30%, and 45% less manual work.', 'scoop-solar'],
+  ['Need an operator who can ship?', 'Or keep scrolling. You know where this goes.', 'contact-me'],
+];
+---
+<ZoomLayout title="No Bottom: Original" theme="#F0442E" font="Bricolage Grotesque" weights="800" caps={caps} />
+<script>
+  import { run } from '../../concepts/zoom/engine';
+  import { original } from '../../concepts/zoom/original';
+  run(original);
+</script>

@@ -12,7 +12,7 @@ testimonial:
   name: "Harriet K. Schneider"
   role: "CMO, Mage Data"
   quote: "I worked with John for several years. He approached every conversation and project professionally and reliably. He has deep digital marketing knowledge and is always ready to take on new challenges and showcase his digital passion. John is smart and creative and his ability across all of digital marketing is more than impressive. I would highly recommend him to help any organization wanting to take its digital marketing to the next level."
-  avatar: "harriet-k.-schneider.png"
+  avatar: "people/harriet-k.-schneider.webp"
 ---
 
 ## Challenges

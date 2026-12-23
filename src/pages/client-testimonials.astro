@@ -1,60 +1,206 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro';
-import TestimonialCard from '@components/molecules/TestimonialCard.astro';
+import Arrow from '../concepts/Arrow.astro';
+import AskJohn from '../concepts/AskJohn.astro';
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+import { STORIES } from '../concepts/caseStories';
+import { caseHref } from '../concepts/caseHref';
+import { THEMES } from '../concepts/caseThemes';
 import { getAllCaseStudies } from '@lib/caseStudies';
 
-const all = await getAllCaseStudies();
-const testimonials = all
-  .filter((e) => e.data.testimonial)
-  .map((e) => ({
-    ...e.data.testimonial!,
-    clientSlug: e.slug,
-  }));
+/** The question each client answers with the large quote, in playing order. B2B and SaaS first; the last three are consumer and local businesses. */
+const QUESTIONS: [string, string][] = [
+  ['100ms', 'Can he grow revenue?'],
+  ['alli-ai', 'Is he any good?'],
+  ['kwik-kopy-australia', 'Can he change how we market?'],
+  ['mage-data', 'What is he like?'],
+  ['outomated', 'Is he right for a startup?'],
+  ['vaultree', 'How good is his work?'],
+  ['lambdatest', 'Can he win customers back?'],
+  ['scoop-solar', 'Can he save me from manual work?'],
+  ['inmobi', 'Does he know HubSpot?'],
+  ['lockall', 'Will he care as much as we do?'],
+  ['the-good-leaf', 'Were you happy with the results?'],
+  ['anandhamaya-yoga-studio', 'How did the website turn out?'],
+  ['northern-performance', 'Is he easy to work with?'],
+];
+const quotes = new Map((await getAllCaseStudies()).map((e) => [e.slug, e.data.testimonial]));
+const reviews = QUESTIONS.flatMap(([slug, question]) => {
+  const said = quotes.get(slug), th = THEMES[slug];
+  return said ? [{ ...said, slug, question, pull: STORIES[slug].pull, colors: [...th.rings, th.on, th.soft].join(' ') }] : [];
+});
+const vars = (colors: string) => colors.split(' ').map((c, i) => `--${['r0', 'r1', 'r2', 'r3', 'on', 'soft'][i]}:${c}`).join(';');
+const face = (file?: string) => `/images/${file}`;
 ---
-
-<BaseLayout
-  title="Client Testimonials"
-  description="What founders, marketing leads, and agency owners say about working together."
->
-  <section class="testimonials-hero section">
-    <div class="container">
-      <h1>Client Testimonials</h1>
-      <p class="testimonials-hero__lede">
-        In their words — reflections from founders, CMOs, and agency partners
-        I've worked with.
-      </p>
-    </div>
-  </section>
-
-  <section class="testimonials-grid">
-    <div class="container">
-      <div class="testimonials-grid__grid">
-        {testimonials.map((t) => <TestimonialCard {...t} />)}
+<ConceptLayout menu stage={false} title="Client Reviews" description="Founders and marketing leaders on working with John Selvinraj, across paid ads, SEO, HubSpot and websites." share="client-reviews" theme="#080D45" fonts="family=Big+Shoulders+Display:wght@900&family=Bricolage+Grotesque:wght@500;700">
+  <main>
+    <section class="room" style={vars(reviews[0].colors)}>
+      <div class="paint" aria-hidden="true"></div>
+      <h1>Ask them about me</h1>
+      <div class="answers">
+        {reviews.map((r) => (
+          <article data-slug={r.slug} data-colors={r.colors}>
+            <p class="asked">{r.question}</p>
+            <h2>{`“${r.pull}”`.split(' ').map((w, n) => <Fragment><span style={`--n:${n}`}>{w}</span>{' '}</Fragment>)}</h2>
+            <p class="by"><b>{r.name}</b> {r.role}</p>
+            <dialog aria-label={`Full review from ${r.name}`}>
+              <div class="sheet" tabindex="-1" autofocus>
+                <div class="who"><img src={face(r.avatar)} alt="" width="104" height="104" loading="lazy" /><p><b>{r.name}</b>{r.role}</p></div>
+                <blockquote>{r.quote}</blockquote>
+                <div class="go"><a href={caseHref(r.slug)}>See the case study<Arrow /></a><form method="dialog"><button>Close</button></form></div>
+              </div>
+            </dialog>
+          </article>
+        ))}
       </div>
-    </div>
-  </section>
-</BaseLayout>
+      <div class="acts" hidden>
+        <button type="button" class="full">Full review</button>
+        <a href={caseHref(reviews[0].slug)}>Case study<Arrow /></a>
+      </div>
+      <div class="wheel" role="group" aria-label="Choose who to ask" hidden>
+        {reviews.map((r) => <button type="button" aria-label={`Ask ${r.name}, ${r.role}`}><img src={face(r.avatar)} alt="" width="160" height="160" draggable="false" /></button>)}
+      </div>
+      <p class="hush" aria-live="polite"></p>
+    </section>
+    <AskJohn />
+  </main>
+</ConceptLayout>
+<noscript><style is:inline>.answers dialog { display: block !important; position: static !important; margin: 24px auto !important; } .answers dialog form { display: none; } .answers article { padding-block: 40px; }</style></noscript>
+<script>
+  const room = document.querySelector<HTMLElement>('.room')!, wheel = room.querySelector<HTMLElement>('.wheel')!, acts = room.querySelector<HTMLElement>('.acts')!, live = room.querySelector<HTMLElement>('.hush')!;
+  const answers = [...room.querySelectorAll<HTMLElement>('article')], faces = [...wheel.querySelectorAll('button')], count = faces.length;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const NAMES = ['--r0', '--r1', '--r2', '--r3', '--on', '--soft'];
+  let now = -1, at = 0, goal = 0, speed = 0, frame = 0, radius = 900, step = 0.16, low = 130;
 
-<style>
-  .testimonials-hero {
-    padding-block: var(--space-xl) var(--space-md);
-    text-align: center;
-  }
+  // The last three clients sit on the far side of the wheel, out of sight at the start, so nobody next to the first face is one of them.
+  const LATE = 3, right = Math.ceil((count - LATE + 1) / 2);
+  const seat = faces.map((_, i) => (i < right ? i : i < count - LATE ? i + LATE : i - count + LATE + right));
+  const seated = (n: number) => seat.indexOf(((n % count) + count) % count);
 
-  .testimonials-hero__lede {
-    max-width: 55ch;
-    margin: 0 auto;
-    color: var(--color-text);
-    font-size: 1.15rem;
-  }
+  /** Shortest way round the wheel from one seat to another. */
+  const turn = (i: number, from: number) => { const d = (((i - from) % count) + count) % count; return d > count / 2 ? d - count : d; };
+  const place = () => faces.forEach((f, i) => {
+    const d = turn(seat[i], at), a = d * step, near = Math.max(0, 1 - Math.abs(d)), x = Math.sin(a) * radius, y = (1 - Math.cos(a)) * radius;
+    const seen = Math.abs(x) < room.clientWidth / 2 + 60 && Math.abs(d) < count / 2 - 0.4;
+    f.style.visibility = seen ? '' : 'hidden';
+    f.style.transform = `translate(${x}px, ${y}px) rotate(${a * 0.6}rad) scale(${1 + near * near * (3 - 2 * near) * 0.8})`;
+    f.style.zIndex = near > 0.5 ? '1' : '0';
+  });
+  const tick = () => {
+    speed = (speed + (goal - at) * 0.022) * 0.8; at += speed;
+    if (Math.abs(goal - at) < 0.001 && Math.abs(speed) < 0.001) { at = goal; speed = 0; frame = 0; } else frame = requestAnimationFrame(tick);
+    place();
+  };
+  const spin = () => { if (calm.matches) { at = goal; place(); } else if (!frame) frame = requestAnimationFrame(tick); };
 
-  .testimonials-grid {
-    padding-block: var(--space-xl) var(--space-section);
-  }
+  // The ring round the current face fills over ten seconds, then the next client answers.
+  const TURN = 10000, names = faces.map((f) => f.getAttribute('aria-label')!);
+  let ring: Animation | null = null, paused = false, tabbed = false, lastKey = '', inView = true;
+  const pace = () => {
+    wheel.classList.toggle('paused', paused);
+    if (now >= 0 && !calm.matches) faces[now].setAttribute('aria-label', paused ? 'Play the reviews' : 'Pause the reviews');
+    if (!ring || ring.playState === 'finished') return;
+    if (paused || tabbed || held || !inView || document.hidden || acts.matches(':hover') || document.querySelector('dialog[open]')) ring.pause(); else ring.play();
+  };
+  const fill = () => {
+    ring?.cancel(); ring = null; if (calm.matches) return;
+    ring = faces[now].animate([{ '--fill': '0%' }, { '--fill': '100%' }] as Keyframe[], { duration: TURN, fill: 'forwards' });
+    ring.onfinish = () => ask((now + 1) % count, true); pace();
+  };
 
-  .testimonials-grid__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: var(--space-lg);
+  const ask = (i: number, auto = false, link = !auto) => {
+    goal = at + turn(seat[i], at); spin();
+    if (i === now) return;
+    if (now >= 0) faces[now].setAttribute('aria-label', names[now]);
+    const card = answers[i], colors = card.dataset.colors!.split(' '), first = now < 0; now = i;
+    answers.forEach((a, n) => { a.classList.toggle('on', n === i); a.inert = n !== i; });
+    faces.forEach((f, n) => f.setAttribute('aria-current', String(n === i)));
+    acts.querySelector('a')!.href = `/${card.dataset.slug}/`;
+    if (!first && !auto) live.textContent = `${card.querySelector('.asked')!.textContent} ${card.querySelector('h2')!.textContent} ${card.querySelector('.by')!.textContent}`;
+    if (link) history.replaceState(null, '', `#${card.dataset.slug}`); else if (auto && location.hash) history.replaceState(null, '', location.pathname);
+    paused = false; fill();
+    // The new client's colors open out from their face, over the old ones.
+    const coat = room.querySelector<HTMLElement>('.paint')!.cloneNode() as HTMLElement;
+    NAMES.forEach((name, n) => { coat.style.setProperty(name, colors[n]); });
+    const layers = room.querySelectorAll('.paint'), last = layers[layers.length - 1]; last.after(coat);
+    const clean = () => { while (coat.previousElementSibling?.classList.contains('paint')) coat.previousElementSibling.remove(); };
+    NAMES.slice(4).forEach((name, n) => room.style.setProperty(name, colors[n + 4]));
+    // Dark text means a light background, where gold would disappear.
+    room.classList.toggle('bright', parseInt(colors[4].slice(1, 3), 16) < 128);
+    if (first || calm.matches) clean();
+    else {
+      const from = `at 50% calc(100% - ${low}px)`;
+      coat.animate([{ clipPath: `circle(0px ${from})` }, { clipPath: `circle(${Math.hypot(room.clientWidth / 2, room.clientHeight)}px ${from})` }], { duration: 850, easing: 'cubic-bezier(.6,0,.2,1)' }).finished.then(clean, () => {});
+    }
+  };
+  const size = () => {
+    const slim = room.clientWidth < 720; radius = slim ? 430 : Math.max(1100, room.clientWidth * 0.95); step = (slim ? 100 : 142) / radius; low = slim ? 92 : 112;
+    room.style.setProperty('--radius', `${radius}px`); room.style.setProperty('--low', `${low}px`); place();
+  };
+
+  let held: { x: number; y: number; at: number; moved: boolean } | null = null, dragged = false;
+  room.classList.add('live'); acts.hidden = wheel.hidden = false; size(); addEventListener('resize', size);
+  const linked = () => answers.findIndex((a) => a.dataset.slug === decodeURIComponent(location.hash.slice(1)));
+  const start = Math.max(0, linked()); at = goal = seat[start]; ask(start, false, false);
+  if (!calm.matches && !location.hash) { at = seat[start] - 5; spin(); }
+  addEventListener('hashchange', () => { if (linked() >= 0) ask(linked(), false, false); });
+
+  room.addEventListener('pointerdown', (e) => { dragged = false; if (e.button || (e.target as Element).closest('dialog, .acts')) return; held = { x: e.clientX, y: e.clientY, at, moved: false }; pace(); });
+  addEventListener('pointermove', (e) => {
+    if (!held) return; const dx = e.clientX - held.x;
+    if (!held.moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - held.y)) held.moved = true;
+    if (held.moved) { cancelAnimationFrame(frame); frame = 0; speed = 0; at = held.at - dx / (radius * step); goal = at; place(); }
+  });
+  const drop = () => { if (held?.moved) { dragged = true; ask(seated(Math.round(at))); } held = null; pace(); };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  faces.forEach((f, i) => f.addEventListener('click', () => { if (dragged) return; if (i !== now) ask(i); else if (!calm.matches) { paused = !paused; pace(); } }));
+  acts.querySelector('.full')!.addEventListener('click', () => { answers[now].querySelector('dialog')!.showModal(); pace(); });
+  answers.forEach((a) => a.querySelector('dialog')!.addEventListener('click', (e) => { if (e.target === e.currentTarget) (e.currentTarget as HTMLDialogElement).close(); }));
+  // Reading, tabbing through, or about to press a button all hold the ring where it is.
+  answers.forEach((a) => a.querySelector('dialog')!.addEventListener('close', pace));
+  acts.addEventListener('pointerenter', pace); acts.addEventListener('pointerleave', pace); document.addEventListener('visibilitychange', pace);
+  addEventListener('keydown', (e) => { lastKey = e.key; }, true); addEventListener('pointerdown', () => { lastKey = ''; }, true);
+  room.addEventListener('focusin', () => { tabbed = lastKey === 'Tab'; pace(); }); room.addEventListener('focusout', () => { tabbed = false; pace(); });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; pace(); }, { threshold: 0.4 }).observe(room);
+  addEventListener('keydown', (e) => {
+    if (e.altKey || e.metaKey || e.ctrlKey || document.querySelector('dialog[open]') || room.getBoundingClientRect().bottom < innerHeight / 2) return;
+    if (e.key === 'ArrowRight') ask(seated(seat[now] + 1)); else if (e.key === 'ArrowLeft') ask(seated(seat[now] - 1));
+  });
+</script>
+<style is:global>
+  @property --fill { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  body { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; color: #17121F; }
+  .bar { position: absolute; } .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
+  .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .room { --key: #FFD34D; --key-ink: #17121F; --track: rgba(23, 18, 31, .55); --radius: 900px; --low: 112px; position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--on); padding: 104px clamp(20px, 4vw, 60px) 0; touch-action: pan-y; transition: color .4s .15s; }
+  .room.bright { --key: #17121F; --key-ink: #fff; --track: #fff; }
+  .paint { position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 50% calc(100% - var(--low) + var(--radius)), var(--r3) 0 var(--radius), var(--r2) calc(var(--radius) + 1px) calc(var(--radius) + 24vh), var(--r1) calc(var(--radius) + 24vh + 1px) calc(var(--radius) + 54vh), var(--r0) calc(var(--radius) + 54vh + 1px)); }
+  .room h1 { margin: 0; font: 900 clamp(1.7rem, 2.6vw, 2.5rem)/1 'Big Shoulders Display', sans-serif; text-transform: uppercase; color: var(--soft); }
+  .answers { flex: 1; width: 100%; display: grid; } .room:not(.live) .answers { gap: 40px; }
+  .answers article { align-self: center; justify-self: center; padding: 22px 0 18px; }
+  .live .answers article { grid-area: 1 / 1; visibility: hidden; } .live .answers article.on { visibility: visible; }
+  .asked { display: inline-block; position: relative; margin: 0 0 26px; background: #fff; color: #17121F; font-weight: 700; font-size: clamp(1.1rem, 1.5vw, 1.35rem); padding: 11px 20px; border-radius: 16px; }
+  .asked::after { content: ''; position: absolute; right: 26px; top: calc(100% - 1px); border: solid transparent; border-width: 14px 0 0 18px; border-top-color: #fff; }
+  .answers h2 { margin: 0; max-width: 12.500em; font: 900 clamp(2.900rem, min(7.600vw, 12.500vh), 8rem)/0.92 'Big Shoulders Display', sans-serif; text-transform: uppercase; text-wrap: balance; } .answers h2 span { display: inline-block; }
+  .by { margin: 20px 0 0; font-size: clamp(1.05rem, 1.4vw, 1.25rem); } .by b { margin-right: .35em; }
+  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .acts[hidden], .wheel[hidden] { display: none; }
+  .acts > * { font: inherit; font-weight: 700; font-size: 1.05rem; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; text-decoration: none; background: var(--key); color: var(--key-ink); } .acts a { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; } @media (hover: hover) { .acts > :hover { background: #17121F; color: #fff; box-shadow: none; } .bright .acts > :hover { background: #fff; color: #17121F; } }
+  .acts > :focus-visible { outline: 3px solid var(--on); outline-offset: 3px; }
+  .wheel { position: relative; width: 0; height: calc(var(--low) + 92px); flex: none; }
+  .wheel button { position: absolute; left: -41px; bottom: calc(var(--low) - 41px); width: 82px; height: 82px; padding: 4px; border: 0; border-radius: 50%; background: #fff; cursor: pointer; transition: translate .2s; will-change: transform; }
+  .wheel img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; } .wheel button[aria-current='false']:hover { translate: 0 -8px; }
+  .wheel button[aria-current='true'] { padding: 5px; background: conic-gradient(var(--key) var(--fill), var(--track) 0); }
+  .wheel button[aria-current='true']::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: linear-gradient(90deg, #fff 0 5px, transparent 0 11px, #fff 0) center / 16px 20px no-repeat, rgba(23, 18, 31, .5); opacity: 0; transition: opacity .2s; } .wheel.paused button[aria-current='true']::after { opacity: 1; } @media (hover: hover) { .wheel button[aria-current='true']:hover::after { opacity: 1; } }
+  .wheel button:focus-visible { outline: 4px solid var(--on); outline-offset: 3px; }
+  .answers dialog { border: 0; padding: 0; border-radius: 24px; max-width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); color: #17121F; text-align: left; } .answers dialog::backdrop { background: rgba(23, 18, 31, .72); }
+.sheet:focus { outline: none; }
+  .sheet { padding: clamp(24px, 4vw, 44px); font-size: 1.1rem; line-height: 1.55; } .sheet blockquote { margin: 0; white-space: pre-line; text-wrap: pretty; }
+  .who { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; } .who img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; } .who p { margin: 0; line-height: 1.35; color: #5B5068; } .who b { display: block; color: #17121F; font-size: 1.1em; }
+  .go { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 26px; font-weight: 700; } .go a { color: inherit; text-decoration: none; } .go button { font: inherit; border: 0; border-radius: 10px; background: #17121F; color: #fff; padding: 10px 18px; cursor: pointer; }
+  @media (max-width: 720px) { .room { padding-top: 96px; } .wheel button { width: 70px; height: 70px; left: -35px; bottom: calc(var(--low) - 35px); } .wheel { height: calc(var(--low) + 76px); } .by b { display: block; margin: 0; } }
+  @media (prefers-reduced-motion: reduce) { .wheel button[aria-current='true'] { --fill: 100%; } .wheel button[aria-current='true']::after { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .on .asked { animation: pop .45s cubic-bezier(.3, 1.500, .5, 1) backwards; } .on h2 span { animation: rise .5s cubic-bezier(.2, .8, .3, 1) calc(.28s + var(--n) * 55ms) backwards; } .on .by { animation: rise .5s .75s backwards; }
+    @keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.7); } } @keyframes rise { from { opacity: 0; transform: translateY(.5em) rotate(3deg); } }
   }
 </style>

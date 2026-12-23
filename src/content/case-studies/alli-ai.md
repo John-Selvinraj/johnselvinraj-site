@@ -11,8 +11,8 @@ order: 4
 testimonial:
   name: "Kyle Duck"
   role: "Founder, Alli AI"
-  quote: "As a bootstrapped founder, trusting your entire marketing function to a solo marketer - especially remote - is a leap of faith. But John quickly proved himself, bringing a perfect mix of strategic thinking and hands-on execution. Despite the time zone differences, he integrated seamlessly with our team and became a crucial part of our growth story."
-  avatar: "kyle-duck.png"
+  quote: "I had the pleasure of working closely with John Selvinraj at Alli AI, where he led our marketing efforts.\n\nJohn is an exceptionally talented marketer who combines strategic thinking, creativity, and strong execution skills. His understanding of digital marketing, brand positioning, and SaaS growth made him a valuable member of the team.\n\nWhat stood out to me most was his ability to take complex ideas and turn them into clear, actionable marketing initiatives. He is proactive, detail-oriented, and always willing to collaborate across teams to achieve the best possible outcomes.\n\nBeyond his marketing expertise, John is genuinely a great person to work with. He brings professionalism, fresh perspectives, and a positive attitude to everything he does.\n\nI would gladly work with John again and highly recommend him to any organization looking for a knowledgeable, results-driven marketing leader."
+  avatar: "people/kyle-duck.webp"
 ---
 
 ## Challenges

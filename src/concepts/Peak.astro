@@ -1,0 +1,8 @@
+---
+import { show } from './caseChart';
+/** Names the highest point on a line chart. */
+interface Props { values: number[]; ceiling: number; unit?: '$' }
+const { values, ceiling, unit } = Astro.props;
+const top = Math.max(...values), at = (values.indexOf(top) / (values.length - 1)) * 100;
+---
+<span class="end" style={`left:${at}%;bottom:calc(${(top / ceiling) * 100}% + 12px);transform:translateX(${at > 90 ? -100 : -50}%)`}>{show(top, unit)}</span>

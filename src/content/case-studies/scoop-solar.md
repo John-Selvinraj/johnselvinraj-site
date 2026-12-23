@@ -12,7 +12,7 @@ testimonial:
   name: "Freda Lau"
   role: "Director of Marketing, Scoop Solar"
   quote: "Before working with John, I was spending way too much time on manual tasks, and it felt like I could never catch up. But he came to the rescue and showed me how to optimize my workflows and automate tasks, so I can focus on other aspects of marketing. Now, my marketing campaigns are running like a well-oiled machine, and I can see the results in the detailed reporting that he has provided."
-  avatar: "freda-lau.png"
+  avatar: "people/freda-lau.webp"
 ---
 
 ## Challenges

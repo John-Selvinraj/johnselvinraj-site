@@ -9,7 +9,7 @@ const caseStudies = defineCollection({
     excerpt: z.string(),
     heroImage: z.string(),
     tags: z.array(z.string()),
-    region: z.enum(['asia', 'europe', 'north-america']),
+    region: z.enum(['asia', 'australia', 'europe', 'north-america']),
     publishedDate: z.coerce.date(),
     featured: z.boolean().optional().default(false),
     order: z.number().optional().default(0),
