@@ -165,7 +165,7 @@ export const search: Scene = {
     const node = (i: number): [number, number] => { const a = i * 2.399 + t * 0.008, r = 0.56 + (i / 14) * 0.5; return [Math.cos(a) * r, Math.sin(a) * r * 0.85]; };
     if (!view.bare) for (let i = 0; i < 9; i++) line(c, [node(i), node(i + 5)], 0.0025, 'rgba(150,255,220,.16)');
     if (!view.bare) for (let i = 0; i < 14; i++) { const p = node(i); disc(c, p[0], p[1], 0.007 + hash(i) * 0.005, 'rgba(110,235,200,.65)'); }
-    for (let i = -4; i < 24; i++) { const v = i < 0 ? 0 : i > 15 ? 1 + (i - 15) * 0.12 : ALLI_ARR[i], h = (0.05 + v * 0.42) * clamp01((f + 1.1) * 2.2 - i * 0.05); rect(c, -0.93 + i * 0.09, 0.56 - h, 0.076, 1, 0.012, i % 2 ? '#B9F04A' : '#8FE04A'); }
+    for (let i = -4; i < 24; i++) { const v = i < 0 ? 0 : i > 15 ? 1 + (i - 15) * 0.12 : ALLI_ARR[i], h = (0.05 + v * 0.42) * clamp01((f + 1.1) * 2.2 - i * 0.05); rect(c, -0.93 + i * 0.09, 0.56 - h, 0.076, 2, 0.012, i % 2 ? '#B9F04A' : '#8FE04A'); }
     metric(c, '156%', 'ARR GROWTH IN 15 MONTHS', C.paper, '#D6FF5C');
     windowFrame(c, -0.39, 0.005, 0.78, 0.46, '#D5DDF5', C.paper);
     rect(c, -0.35, 0.062, 0.7, 0.054, 0.027, '#EAEFFB'); logo(c, 'google', -0.32, 0.089, 0.03); type(c, 'SEO AUTOMATION', -0.292, 0.103, 0.041, '#2A3460', 'left', 2);
@@ -333,7 +333,7 @@ const voices: Scene = {
   draw(c, _f, t) {
     glow(c, 0, 0.1, [[0.94, '#5718C6'], [0.68, '#7E22D4'], [0.42, '#A92BD0']]);
     stars(c, t, 9, 'rgba(255,220,255,.8)', 60);
-    const slim = view.w < 0.6, { x: px, y: py } = this.portal;
+    const slim = view.w < 0.75, { x: px, y: py } = this.portal;
     if (slim) poster(c, 'TAKE THEIR', 'WORD FOR IT.', -0.42, 0.62, C.paper, GOLD);
     else type(c, 'TAKE THEIR WORD FOR IT.', 0, -0.315, 0.135, C.paper, 'center', 0);
     const w = slim ? 0.76 : 0.46, h = slim ? 0.185 : 0.195;
@@ -355,5 +355,7 @@ const voices: Scene = {
 };
 
 export const stack: World = { font: '900 100px "Big Shoulders Display"', loop: false, air: () => mix(0.95, 0.9, wide()), drop: 0.015,
+  // On a phone the result cards are tall, so these scenes move up into the space under the menu.
+  raise: (i) => (i < 1 || i > 6 ? 0 : (i === 6 ? 0.23 : 0.29) * (1 - clamp01((view.w - 0.56) / 0.04))),
   ready: () => Promise.all([loadLogos(), loadPortrait(), loadFaces(), document.fonts.load(`700 100px ${BODY}`), document.fonts.load(`500 100px ${BODY}`)]),
   scenes: [dusk, video, search, vault, flows, solar, ai, voices, finale] };

@@ -14,8 +14,8 @@ export interface Portal { x: number; y: number; s: number; r: number; square?: b
 export interface Spot { x: number; y: number; r: number; href: string; label: string }
 export interface Scene { bg: string; portal: Portal; draw(c: Ctx, f: number, t: number): void; spots?(t: number): Spot[] }
 export interface Flight { i: number; f: number; t: number; dt: number; speed: number }
-/** air shrinks every scene a little, for margin around the edges; 1 is none. drop moves scenes down, away from the menu. */
-export interface World { font: string; scenes: Scene[]; loop?: boolean; air?(): number; drop?: number; ready?(): Promise<unknown>; overlay?(c: Ctx, flight: Flight): void }
+/** air shrinks every scene a little, for margin around the edges; 1 is none. drop moves scenes down, away from the menu. raise lifts one scene, to clear a tall card. */
+export interface World { font: string; scenes: Scene[]; loop?: boolean; air?(): number; drop?: number; raise?(i: number): number; ready?(): Promise<unknown>; overlay?(c: Ctx, flight: Flight): void }
 
 export const TAU = Math.PI * 2;
 export let displayFont = '';
@@ -41,6 +41,7 @@ export async function run(world: World) {
   addEventListener('resize', resize); resize();
   const at = (i: number) => scenes[((i % N) + N) % N];
 
+  const lift = (i: number) => world.raise?.(((i % N) + N) % N) ?? 0;
   const paint = (i: number, f: number, t: number, depth: number, px: number) => {
     const s = at(i);
     c.fillStyle = s.bg; c.fillRect(-3, -3, 6, 6);
@@ -49,7 +50,8 @@ export async function run(world: World) {
     if (child < 0.7 || depth > 2 || (!loop && i + 1 >= N)) return;
     c.save();
     c.beginPath();
-    const r = q.s * reach;
+    // A lifted scene shows more of its lower edge, so its opening widens as it takes over the screen.
+    const r = q.s * reach * (depth ? 1 : 1 + Math.max(lift(i), lift(i + 1)) * Math.min(1, Math.max(0, (f - 0.7) / 0.2)));
     if (q.square) c.rect(q.x - r, q.y - r, r * 2, r * 2); else c.arc(q.x, q.y, r, 0, TAU);
     c.clip();
     c.translate(q.x, q.y); c.rotate(q.r); c.scale(q.s, q.s);
@@ -86,7 +88,7 @@ export async function run(world: World) {
     const gr = (nr * dr + ni * di) / dd, gi = (ni * dr - nr * di) / dd;
     const cx = q.x * gr - q.y * gi, cy = q.x * gi + q.y * gr;
 
-    c.setTransform(R, 0, 0, R, W / 2, H / 2 + drop * R);
+    c.setTransform(R, 0, 0, R, W / 2, H / 2 + (drop - lift(i) - (lift(i + 1) - lift(i)) * f) * R);
     c.save(); c.scale(1 / k, 1 / k); c.rotate(-ang); c.translate(-cx, -cy);
     paint(i, f, t, 0, R / k);
     placeSpots(Math.abs(f) < 0.1 ? at(i).spots?.(t) ?? [] : [], c.getTransform());
