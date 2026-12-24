@@ -160,7 +160,7 @@ export const STORIES: Record<string, Story> = {
     moves: [
       { art: 'kwik-merge', title: '2.3 million contacts became 266,130', text: 'I wrote a script that removed duplicates, fixed formats and gave each customer one record, with their sales added up.' },
       { art: 'kwik-status', title: 'Every customer got a clear status', text: 'Active, lapsed or inactive, based on what they had bought and when they last ordered. Now marketing could see who to win back.' },
-      { art: 'kwik-sync', title: 'Lapsed customers got personal campaigns', text: 'With clean records in HubSpot, marketing could enroll lapsed customers in personalized campaigns. A custom app sent updated contacts back to the franchises.' },
+      { art: 'kwik-sync', title: 'Lapsed customers got personal campaigns', text: 'With clean records in HubSpot, marketing could enroll lapsed customers in personalized campaigns. Those now bring in about $29K a quarter. A custom app sends updated contacts back to the franchises.' },
     ],
     chart: { kind: 'bars', title: 'The contact list shrank by 88%', note: 'Number of contacts before and after the cleanup.', column: 'Contacts', bars: [['Before', 2300000, '2.3 million'], ['After', 266130, '266,130']] },
     pull: 'Transformed our approach to customer lifecycle management',

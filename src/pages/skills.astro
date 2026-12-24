@@ -1,0 +1,185 @@
+---
+import Arrow from '../concepts/Arrow.astro';
+import AskJohn from '../concepts/AskJohn.astro';
+import ConceptLayout from '@layouts/ConceptLayout.astro';
+import { CASES } from '../concepts/caseCards';
+import { caseHref } from '../concepts/caseHref';
+import { THEMES } from '../concepts/caseThemes';
+import { FAMILIAR, KIT, PROBLEMS, TOOLS, sheet, type Tool, type ToolKey } from '../concepts/skills';
+
+const HOUSE = { rings: ['#34127A', '#5E1A92', '#A8267F', '#E8465A'], on: '#FFFFFF', soft: '#FFE27A' };
+const look = (slug?: string) => {
+  const th = slug ? THEMES[slug] : HOUSE, dark = parseInt(th.on.slice(1, 3), 16) < 128;
+  // Dark text means a light background, where a gold button would disappear.
+  return `${th.rings.map((c, i) => `--r${i}:${c}`).join(';')};--on:${th.on};--soft:${th.soft};--key:${dark ? '#17121F' : '#FFD34D'};--key-ink:${dark ? '#fff' : '#17121F'}`;
+};
+const tool = (key: ToolKey): Tool => TOOLS[key];
+const keys = Object.keys(TOOLS) as ToolKey[];
+// Two tools can share a logo, such as ChatGPT and ChatGPT Ads. The pile shows each logo once.
+const pile = keys.filter((key, i) => keys.findIndex((k) => tool(k).logo === tool(key).logo) === i);
+const extra = (key: ToolKey) => !tool(key).proof && !FAMILIAR.includes(key);
+const total = ({ before = '', number, after = '' }: (typeof PROBLEMS)[number]['result']) => `${before}${number}${after}`;
+---
+<ConceptLayout menu stage={false} title="Skills and Tools" description={`${keys.length} tools John Selvinraj uses to solve revenue problems, from Google Ads and HubSpot to Braze, Webflow and Claude Code, with the results they brought.`} share="skills" theme="#34127A" fonts="family=Big+Shoulders+Display:wght@900&family=Bricolage+Grotesque:wght@500;700">
+  <svg class="sheet" width="0" height="0" aria-hidden="true" set:html={sheet} />
+  <main>
+    <section class="bench" style={`--steps:${PROBLEMS.length + 1}`}>
+      <div class="shop">
+        <div class="paint" style={look()}></div>
+        <header class="pane hello" style={look()}>
+          <h1>The problem <span>picks the tools.</span></h1>
+          <p>What's holding your revenue back?</p>
+          <ul class="asks">{PROBLEMS.map((p) => <li><a href={`#${p.id}`}>{p.problem}</a></li>)}</ul>
+        </header>
+        {PROBLEMS.map((p, i) => {
+          const card = CASES.find((c) => c.slug === p.slug), next = PROBLEMS[i + 1];
+          return (
+            <article class="pane" id={p.id} style={`${look(p.slug)};--count:${p.stack.length}`}>
+              <div class="say">
+                {card && <p class="who pair"><b>{card.client}</b> <span>{card.kind}</span>{card.backing && <span><i> | </i>{card.backing}</span>}</p>}
+                <h2>{p.problem.split(' ').map((w, n) => <Fragment><span style={`--n:${n}`}>{w}</span>{' '}</Fragment>)}</h2>
+                <p class="why">{p.text}</p>
+              </div>
+              <div class="lift">
+                <p class="sum"><span class="hush">{total(p.result)} {p.result.label}</span><b aria-hidden="true" data-number={p.result.number} data-before={p.result.before} data-after={p.result.after}>{total(p.result)}</b><span aria-hidden="true">{p.result.label}</span></p>
+                <ul class="stack">{p.stack.map(([key, does, name]) => <li data-tool={key}><i aria-hidden="true"><svg style={`--fit:${tool(key).fit ?? 1}`}><use href={`#logo-${tool(key).logo}`} /></svg></i><span><b>{name ?? tool(key).name}</b> <small>{does}</small></span></li>)}</ul>
+              </div>
+              <div class="acts">
+                {p.slug ? <a href={caseHref(p.slug)}>Case study<Arrow /></a> : <a href="/contact-me/">Let's talk<Arrow /></a>}
+                <a href={next ? `#${next.id}` : '#kit'} data-next>{next ? 'Next problem' : 'See every tool'}</a>
+              </div>
+            </article>
+          );
+        })}
+        <div class="pile" aria-hidden="true">{pile.map((key) => <span class="disc" data-tool={key} data-name={tool(key).name} data-side={tool(key).proof ? undefined : ''} data-extra={extra(key) ? '' : undefined}><svg style={`--fit:${tool(key).fit ?? 1}`}><use href={`#logo-${tool(key).logo}`} /></svg></span>)}</div>
+      </div>
+    </section>
+    <section class="kit" id="kit" style={`--bands:${KIT.length}`}>
+      <h2><span>{keys.length} tools.</span> <span>One marketer.</span></h2>
+      {KIT.map(({ job, color, tools, also }, i) => (
+        <div class={`band${color === '#FFD34D' ? ' light' : ''}`} style={`--i:${i};--c:${color};--n:${tools.length};--rest:${6 - tools.length}`}>
+          <h3>{job} <small>{tools.length + also.length} tools</small></h3>
+          <div class="shelf">
+            <ul class="proven">{tools.map((key) => <li><i aria-hidden="true"><svg style={`--fit:${tool(key).fit ?? 1}`}><use href={`#logo-${tool(key).logo}`} /></svg></i><span><b>{tool(key).name}</b> {tool(key).proof}</span></li>)}</ul>
+            <ul class="also">{also.map((key) => <li><svg aria-hidden="true" style={`--fit:${tool(key).fit ?? 1}`}><use href={`#logo-${tool(key).logo}`} /></svg>{tool(key).name}</li>)}</ul>
+          </div>
+        </div>
+      ))}
+    </section>
+    <AskJohn />
+  </main>
+</ConceptLayout>
+<script>
+  import { bench } from '../concepts/bench';
+  bench(document.querySelector<HTMLElement>('.bench')!);
+
+  // The bands fold into a stack of tabs, but only where the whole of each one fits under the tabs above it.
+  const kit = document.querySelector<HTMLElement>('.kit')!, bands = [...kit.querySelectorAll<HTMLElement>('.band')];
+  const fold = () => {
+    kit.classList.add('fold');
+    kit.classList.toggle('fold', bands.every((b) => parseFloat(getComputedStyle(b).top) + b.offsetHeight <= innerHeight + 1));
+  };
+  fold(); addEventListener('resize', fold); document.fonts?.ready.then(fold);
+</script>
+<style is:global>
+  body { font-family: 'Bricolage Grotesque', 'Bricolage Fallback', sans-serif; font-weight: 500; color: #17121F; }
+  .bar { position: absolute; } .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
+  .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sheet { position: absolute; }
+  .bench { --h: clamp(48px, 8.3svh, 96px); --gap: 8px; --floor: clamp(116px, 24svh, 280px); --side: clamp(20px, 5vw, 84px); position: relative; }
+  .pane, .kit h2, .band { padding-inline: var(--side, clamp(20px, 5vw, 84px)); }
+  .paint, .bench:not(.live) .pane { background: radial-gradient(circle at var(--cx, 72%) var(--cy, 48%), var(--r3) 0 19vmax, var(--r2) calc(19vmax + 1px) 36vmax, var(--r1) calc(36vmax + 1px) 56vmax, var(--r0) calc(56vmax + 1px)); }
+  .paint { position: absolute; inset: 0; } .bench:not(.live) .paint, .bench:not(.live) .pile { display: none; }
+  .hello, .paint:not([data-pane]) { --cx: 50%; --cy: 104%; }
+
+  /* One pane per problem. With scripts they share a pinned screen; without, they follow one another. */
+  .pane { color: var(--on); padding-block: 96px 56px; min-height: 100svh; display: grid; grid-template: 'say lift' auto 'acts lift' auto / 1fr minmax(0, 1fr); align-content: center; column-gap: clamp(32px, 6vw, 110px); }
+  .live { height: calc(100svh + var(--steps) * 60svh); }
+  .live .shop { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; overflow: clip; }
+  .live .pane { position: absolute; inset: 0 0 auto; height: 100svh; min-height: 0; padding-block: 84px var(--floor); opacity: 0; pointer-events: none; }
+  .live .pane:not(.hello) { padding-top: 48px; } .live .pane.on { opacity: 1; pointer-events: auto; }
+  .hello { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .hello h1, .say h2, .sum b, .kit h2, .band h3 { font-family: 'Big Shoulders Display', 'Big Shoulders Narrow', 'Big Shoulders Condensed', 'Big Shoulders Wide', sans-serif; font-weight: 900; text-transform: uppercase; }
+  .hello h1 { margin: 0; font-size: clamp(3.6rem, min(11.5vw, 21svh), 17rem); line-height: .88; } .hello h1 span { display: block; color: var(--soft); }
+  .hello > p { margin: clamp(14px, 2.6svh, 34px) 0 clamp(14px, 2.4svh, 32px); font-size: clamp(1.2rem, 1.7vw, 2.2rem); font-weight: 700; text-wrap: balance; }
+  .asks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 12px; max-width: max(1000px, 66vw); }
+  .asks a { position: relative; display: block; white-space: nowrap; background: #fff; color: #17121F; text-decoration: none; font-weight: 700; font-size: clamp(1.05rem, 1.1vw, 1.5rem); padding: .6em .95em; border-radius: 14px; }
+  .asks a::after { content: ''; position: absolute; right: 22px; top: calc(100% - 1px); border: solid transparent; border-width: 11px 0 0 14px; border-top-color: #fff; } .asks li:nth-child(even) a::after { right: auto; left: 22px; border-width: 11px 14px 0 0; }
+  @media (hover: hover) { .asks a:hover { background: #FFE27A; } .asks a:hover::after { border-top-color: #FFE27A; } }
+
+  .say { grid-area: say; align-self: end; } .acts { grid-area: acts; align-self: start; } .lift { grid-area: lift; align-self: center; max-width: max(560px, 34vw); }
+  .who { margin: 0 0 14px; color: var(--soft); font-size: clamp(1.05rem, 1.2vw, 1.5rem); } @media (max-width: 1100px) { .who span + span { display: none; } }
+  .say h2 { margin: 0; font-size: clamp(2.9rem, min(7.4vw, 15.5svh), 12rem); line-height: .9; text-wrap: balance; } .say h2 span { display: inline-block; }
+  .why { margin: clamp(12px, 2.2svh, 20px) 0 0; font-size: clamp(1.05rem, 1.4vw, 1.8rem); line-height: 1.45; max-width: 30em; text-wrap: pretty; }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(14px, 3svh, 28px); }
+  .acts a { font-weight: 700; font-size: clamp(1.05rem, 1.1vw, 1.4rem); text-decoration: none; border-radius: 10px; padding: 11px 18px; background: var(--key); color: var(--key-ink); } .acts a + a { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+  @media (hover: hover) { .acts a:hover { background: var(--on); color: var(--r0); box-shadow: none; } }
+
+  /* The result stands on the tools: each one that slides in lifts it by a step. */
+  .sum { margin: 0 0 14px; font-size: clamp(1.2rem, 1.9vw, 2.5rem); font-weight: 700; line-height: 1.2; }
+  .sum b { display: block; font-size: clamp(5rem, min(17vw, 29svh), 24rem); line-height: .8; margin-bottom: .09em; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .stack { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); }
+  .stack li { height: var(--h); display: flex; align-items: center; gap: 14px; background: #fff; color: #5B5068; border-radius: 99px; padding-right: 26px; line-height: 1.25; font-size: clamp(.93rem, 1.15vw, 1.5rem); }
+  .stack li i { flex: none; width: var(--h); height: var(--h); display: grid; place-items: center; } .stack li b { display: block; color: #17121F; font-size: 1.12em; } .stack li small { font-size: 1em; }
+  .stack svg, .disc svg, .proven svg { width: calc(54% * var(--fit)); height: calc(54% * var(--fit)); display: block; }
+  .live .sum { transform: translateY(calc((var(--count) - var(--up, 0)) * (var(--h) + var(--gap)))); }
+  .live .stack li { opacity: 0; clip-path: inset(0 calc(100% - var(--h)) 0 0 round 99px); } .live .stack li.in { opacity: 1; clip-path: inset(0 0 0 0 round 99px); } .live .stack li i { visibility: hidden; }
+
+  .pile { position: absolute; inset: 0; pointer-events: none; }
+  .disc { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); border-radius: 50%; background: #fff; box-shadow: inset 0 calc(var(--d) * -.06) 0 rgba(23, 18, 31, .12); display: grid; place-items: center; pointer-events: auto; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; } .disc[hidden] { display: none; }
+  .disc.held { cursor: grabbing; } .disc svg { pointer-events: none; will-change: transform; } .disc.up { z-index: 1; cursor: default; box-shadow: none; } .disc.up, .disc.up svg { will-change: auto; }
+  .disc::after { content: attr(data-name); position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; background: #17121F; color: #fff; font-weight: 700; font-size: .95rem; line-height: 1; white-space: nowrap; padding: 8px 11px; border-radius: 9px; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  @media (hover: hover) { .disc:not(.up):hover { z-index: 2; } .disc:not(.up, .held):hover::after { opacity: 1; } }
+
+  /* The full kit, one band per job. Where they fit, the bands slide over one another into a stack of tabs. */
+  .kit { background: #EFEAFB; padding-top: clamp(56px, 8vw, 104px); }
+  .kit h2 { margin: 0; padding-bottom: clamp(36px, 5vw, 64px); font-size: clamp(3.3rem, 9.5vw, 8.8rem); line-height: .9; color: #34127A; } .kit h2 span { display: inline-block; } .kit h2 span + span { color: #C92351; }
+  .band { --tab: clamp(54px, 5.4vw, 92px); --disc: clamp(76px, 7.6vw, 168px); --between: clamp(16px, 2.2vw, 48px); background: var(--c); color: #fff; padding-bottom: clamp(26px, 3vw, 44px); display: flex; flex-direction: column; font-size: clamp(1rem, 1.05vw, 1.45rem); }
+  .band.light { color: #17121F; } .band ul { list-style: none; margin: 0; padding: 0; }
+  .band h3 { position: sticky; top: 0; z-index: 1; background: var(--c); margin-block: 0; min-height: var(--tab); display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: calc(var(--tab) * .8); line-height: 1; } .band h3 small { font: 700 1rem 'Bricolage Grotesque', 'Bricolage Fallback', sans-serif; text-transform: none; white-space: nowrap; }
+  .shelf { flex: 1; align-content: center; align-items: center; margin-top: 14px; display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--between); }
+  .proven { grid-column: span var(--n); align-self: start; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: var(--between); } .proven li { line-height: 1.35; }
+  .proven i { flex: none; width: var(--disc); height: var(--disc); border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .proven span { display: block; margin-top: 14px; max-width: 17em; text-wrap: balance; } .proven b { display: block; font-size: 1.25em; }
+  .also { grid-column: span var(--rest); display: flex; flex-wrap: wrap; gap: .6em; }
+  .also li { display: flex; align-items: center; gap: .55em; height: 2.9em; padding: 0 1.05em 0 .8em; border-radius: 99px; background: #fff; color: #17121F; font-weight: 700; white-space: nowrap; } .also svg { flex: none; width: calc(1.45em * var(--fit)); height: calc(1.45em * var(--fit)); display: block; margin: 0 calc((1.45em - 1.45em * var(--fit)) / 2); }
+  .fold .band { --tab: clamp(46px, 7.4svh, 92px); position: sticky; top: calc(var(--i) * var(--tab)); min-height: min(48svh, calc(100svh - (var(--bands) - 1) * var(--tab))); } .fold .band h3 { position: static; }
+  @media (max-width: 1000px) {
+    .band { --disc: 56px; } .shelf { grid-template-columns: 1fr; gap: 22px; margin-top: 8px; } .proven, .also { grid-column: auto; } .proven { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px 28px; }
+    .proven li { display: flex; align-items: center; gap: 14px; } .proven span { margin: 0; } .also { gap: 8px; }
+  }
+  @media (max-width: 560px) { .band h3 { font-size: min(9.3vw, 43px); white-space: nowrap; } .band h3 small { display: none; } }
+
+  /* Upright screens stack the problem over its tools. */
+  @media (max-width: 900px) and (orientation: portrait) {
+    .bench { --h: clamp(41px, 7.4svh, 60px); --gap: 6px; --floor: 126px; } .paint { --cx: 50%; --cy: 58%; }
+    .hello h1 { font-size: min(15vw, 8.6svh); }
+    .asks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .asks a { display: grid; place-items: center; height: 100%; white-space: normal; text-wrap: balance; font-size: .95rem; line-height: 1.2; padding: 8px 10px; border-radius: 12px; } .asks a::after { display: none; }
+    .pane { grid-template: 'say' auto 'lift' auto 'acts' auto / minmax(0, 1fr); } .live .pane { padding-top: 78px; } .live .pane:not(.hello) { padding-top: 24px; } .lift { width: 100%; }
+    .who { margin-bottom: 8px; font-size: 1rem; } .say h2 { font-size: min(13.4vw, 7.6svh); }
+    .sum { display: flex; align-items: flex-end; gap: 12px; margin: 20px 0 12px; font-size: 1.2rem; } .sum b { margin: 0; font-size: min(26vw, 14.5svh); } .sum > span:last-child { max-width: 8em; text-wrap: balance; }
+    .acts { margin-top: 14px; } .acts a { font-size: 1rem; padding: 9px 14px; } .stack li { gap: 10px; padding-right: 18px; }
+  }
+  /* A phone this short has no room for the extra sentence. It is still read out. */
+  @media (max-width: 900px) and (max-height: 760px) and (orientation: portrait) { .live .why { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+  @media (max-width: 900px) and (max-height: 650px) and (orientation: portrait) { .hello h1 { font-size: 12.4vw; } .asks a { font-size: .9rem; padding: 6px 8px; } .sum { margin-block: 14px 8px; } }
+  @media (max-width: 350px) { .stack li small { font-size: .8rem; } .acts { gap: 8px; } .acts a { font-size: .95rem; padding-inline: 12px; } }
+  /* A phone on its side: smaller pile, no header to clear, one line of heading. */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .bench { --floor: 74px; --h: 44px; --gap: 5px; } .live .pane:not(.hello) { padding-top: 14px; } .live .pane.hello { padding-top: 66px; }
+    .hello h1 { font-size: min(6.8vw, 17svh); } .hello h1 span { display: inline; } .asks { gap: 8px; } .asks a { padding: 6px 12px; font-size: .95rem; } .asks a::after { display: none; }
+    .say h2 { font-size: min(6vw, 15svh); } .sum b { font-size: 24svh; } .who { margin-bottom: 6px; } .live .why { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (max-height: 360px) and (orientation: landscape) {
+    .bench { --h: 34px; } .stack li small { display: none; } .sum b { font-size: 20svh; } .live .sum { margin-bottom: 8px; }
+    .live .pane.hello { padding-top: 60px; } .hello h1 { font-size: min(6.8vw, 13svh); } .hello > p { margin: 5px 0 6px; font-size: 1rem; } .asks { gap: 6px; } .asks a { font-size: .85rem; padding: 4px 10px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .proven i, .also li { transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); } .proven li:hover i { transform: translateY(-8px); } .also li:hover { transform: translateY(-4px); }
+    .live .pane { transition: opacity .2s; } .live .sum { transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+    .live .stack li { transition: clip-path .2s, opacity 0s .2s; } .live .stack li.in { transition: clip-path .45s cubic-bezier(.2, .8, .2, 1); }
+    .live .on h2 span { animation: rise .5s cubic-bezier(.2, .8, .3, 1) calc(.18s + var(--n) * 55ms) backwards; } .live .on .why, .live .on .acts, .live .on .who { animation: rise .5s .45s backwards; }
+    .acts a, .asks a { transition: scale .15s; } .acts a:active, .asks a:active { scale: .97; }
+    @keyframes rise { from { opacity: 0; transform: translateY(.5em) rotate(3deg); } }
+  }
+</style>

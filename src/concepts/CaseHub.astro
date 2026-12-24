@@ -31,7 +31,7 @@ const skills = [['CRO', 'cro'], ['Email marketing', 'email-marketing'], ['Google
         <article data-rise class={`card ${size[i]}`} data-art={c.slug} data-goals={c.goals.join(' ')}>
           <div class="art"><canvas aria-hidden="true"></canvas></div>
           <div class="body">
-            <p class="who"><b>{c.client}</b> {c.kind}</p>
+            <p class="who pair"><b>{c.client}</b> <span>{c.kind}</span>{c.backing && <span><i> | </i>{c.backing}</span>}</p>
             <h2>{c.title}</h2>
             <p class="hush">{c.result}</p>
             <ul>{c.kpis.map(([value, label]) => <li><b>{value}</b> {label}</li>)}</ul>

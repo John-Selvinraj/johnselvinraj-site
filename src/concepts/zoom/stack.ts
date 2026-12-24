@@ -47,10 +47,11 @@ async function loadPortrait() {
   await img.decode();
   portrait = 'createImageBitmap' in window ? await createImageBitmap(img) : img; portraitAt = performance.now();
 }
-/** John's portrait, framed like a full moon over the town. The disc shows first; the photo fades in when it has loaded. */
-function john(c: Ctx, back: string) {
+/** John's portrait, framed like a full moon over the town. The disc shows first; the photo fades in when it has loaded.
+    Its teal is darker than John's skin and opposite it on the color wheel, so the face looks bright and warm. Yellow, pale or pastel discs make it look darker. */
+function john(c: Ctx) {
   const { x, y, r } = ME;
-  disc(c, x, y, r + 0.012, C.paper); disc(c, x, y, r, back);
+  disc(c, x, y, r + 0.012, C.paper); disc(c, x, y, r, '#0B7479');
   if (!portrait) return;
   c.save(); c.globalAlpha *= appear(portraitAt); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.drawImage(portrait, x - r * 0.997, y - r, r * 2, r * 2); c.restore();
 }
@@ -101,7 +102,7 @@ const dusk: Scene = {
     hill(c, t, DUSK, ME.x, ME.y, false);
     poster(c, 'SOLO MARKETER.', 'AGENCY RESULTS.', -0.165, mix(0.76, 0.86, wide()), C.paper, '#FFE27A');
     (view.h > 0.8 ? KIT : KIT.slice(0, 10)).forEach(([k, bx, by, r], i) => { const [px, py] = bobbing(bx, by, i, t); tail(c, px, py, r, i, t, 'rgba(255,236,214,.6)'); balloon(c, px, py, r, C.paper, () => logo(c, k, px, py, r * 1.12)); });
-    john(c, '#FFB648');
+    john(c);
     const pulse = (t * 0.5) % 1; ring(c, x, y, 0.05 + pulse * 0.035, 0.006, `rgba(255,255,255,${(0.8 * (1 - pulse)).toFixed(3)})`);
     disc(c, x, y, 0.052, C.paper);
   },
@@ -130,7 +131,7 @@ const finale: Scene = {
       const x = (hash(i) - 0.5) * 2.1 + Math.sin(t + i) * 0.02, y = ((hash(i + 90) + t * (0.035 + hash(i + 50) * 0.04)) % 1) * 1.9 - 0.95;
       c.save(); c.translate(x, y); c.rotate(t * (1 + hash(i)) + i); c.scale(1, Math.cos(t * 3 + i)); rect(c, -0.007, -0.004, 0.014, 0.008, 0.001, ['#FF7AC0', GOLD, '#7CF2E0', '#8FA8FF', '#FF6A3D'][i % 5]); c.restore();
     }
-    john(c, '#C070F5');
+    john(c);
   },
   spots: (t) => wins().filter(([, , x]) => Math.abs(x) < view.w).map(([v, n, bx, by, r, , , slug]) => { const [x, y] = bobbing(bx, by, WINS.findIndex((o) => o[2] === bx && o[3] === by), t); return { x, y, r, href: caseHref(slug), label: `${n}: ${v}. Read the case study` }; }),
 };

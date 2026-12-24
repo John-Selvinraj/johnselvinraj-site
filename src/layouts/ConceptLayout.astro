@@ -1,6 +1,6 @@
 ---
 interface Props { title: string; fonts: string; theme: string; menu?: boolean; stage?: boolean; description?: string; share?: string }
-const pages = [['Case studies', '/case-studies/'], ['Client reviews', '/client-testimonials/'], ['Creative portfolio', 'https://dribbble.com/john-selvinraj']];
+const pages = [['Case studies', '/case-studies/'], ['Client reviews', '/client-testimonials/'], ['Skills', '/skills/'], ['Creative portfolio', 'https://dribbble.com/john-selvinraj'], ['Resume', '/john-selvinraj-resume.pdf']];
 const { title, fonts, theme, menu = false, stage = true, description, share = 'home' } = Astro.props;
 // Imported this way on purpose: static imports here put page CSS ahead of this layout's, undoing page overrides.
 const { default: bigFont } = await import('@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url');
@@ -166,14 +166,18 @@ const url = new URL(Astro.url.pathname, Astro.site), image = new URL(`/images/sh
   .menu-small summary::-webkit-details-marker { display: none; }
   .menu-small nav { position: absolute; right: 0; top: calc(100% + 8px); background: #fff; border-radius: 14px; padding: 8px; display: grid; min-width: 200px; box-shadow: 0 10px 30px rgba(20, 5, 50, .3); }
   .menu-small nav a { padding: 12px 14px; }
-  @media (max-width: 820px) { .menu { display: none; } .menu-small { display: block; } }
+  @media (max-width: 960px) { .menu { display: none; } .menu-small { display: block; } }
   .bar a, .cap a { color: inherit; text-underline-offset: 4px; }
   .cap a { text-decoration: none; font-weight: 700; }
+  /* What a client does | who backs them. When the second half drops to a new line, its pipe is clipped away instead of hanging. */
+  .pair { overflow-x: clip; } .pair span:not(:last-child) { margin-right: 1em; }
+  .pair span + span { display: inline-block; position: relative; margin-left: -1em; padding-left: 1em; } .pair i { position: absolute; left: 0; width: 1em; text-align: center; font-style: normal; }
   .arrow { vertical-align: -0.2em; margin-left: 0.4em; transition: transform .2s; }
   a:hover .arrow, .card:hover .arrow { transform: translateX(5px); }
   @media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
   .bar a { text-decoration: none; padding: 6px 0; }
   .bar a:hover { text-decoration: underline; }
+  @media (max-width: 350px) { .bar { padding-inline: 14px; font-size: 14px; } .bar a { white-space: nowrap; } }
   a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
   .cap {
     position: fixed; z-index: 2; bottom: clamp(28px, 6vh, 64px); max-width: 25rem;
