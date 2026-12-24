@@ -1,6 +1,7 @@
 import { caseHref } from '../caseHref';
-import { TAU, view, type Ctx, type Portal, type Scene, type World } from './engine';
-import { clamp01, mix, smooth } from '../scroll';
+import { TAU, view, type Ctx, type Portal, type Scene, type World } from './view';
+import { clamp01, mix, reducedMotion, smooth } from '../motion';
+import { DUSK, FAR, GROUND, ME, MID, NEAR, TOWN, ridgePoints, type Hill } from './dusk';
 import { ALLI_ARR, C, disc, glow, hash, line, loadLogos, logo, poly, rect, ring, stars, tile, tool, type, wire, type Tool } from './draw';
 import johnPhoto from './john.webp';
 
@@ -35,19 +36,25 @@ function balloon(c: Ctx, x: number, y: number, r: number, fill: string, inner: (
 /* ---------- The hill: where the lap starts at dusk and finishes at night ---------- */
 
 const LIGHT: Portal = { x: 0.172, y: 0.247, s: 0.042, r: -0.4 };
-const ME = { x: 0, y: 0.12, r: 0.2 };
 
-const portrait = new Image();
-const loadPortrait = () => { portrait.src = johnPhoto.src; return portrait.decode(); };
-/** John's portrait, framed like a full moon over the town. */
+/** 0 to 1 over the 400 ms after a photo arrives. */
+const appear = (at: number) => (reducedMotion ? 1 : clamp01((performance.now() - at) / 400));
+
+let portrait: CanvasImageSource | undefined, portraitAt = 0;
+/** The homepage puts a sized copy of the photo in its HTML, so it starts loading before this script does. */
+async function loadPortrait() {
+  const img = document.querySelector<HTMLImageElement>('img[data-portrait]') ?? Object.assign(new Image(), { src: johnPhoto.src });
+  await img.decode();
+  portrait = 'createImageBitmap' in window ? await createImageBitmap(img) : img; portraitAt = performance.now();
+}
+/** John's portrait, framed like a full moon over the town. The disc shows first; the photo fades in when it has loaded. */
 function john(c: Ctx, back: string) {
   const { x, y, r } = ME;
   disc(c, x, y, r + 0.012, C.paper); disc(c, x, y, r, back);
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.drawImage(portrait, x - r * 0.997, y - r, r * 2, r * 2); c.restore();
+  if (!portrait) return;
+  c.save(); c.globalAlpha *= appear(portraitAt); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.drawImage(portrait, x - r * 0.997, y - r, r * 2, r * 2); c.restore();
 }
 
-type Hill = { sky: string; rings: [number, string][]; far: string; mid: string; near: string; ground: string; lamp: string };
-const DUSK: Hill = { sky: '#34127A', rings: [[0.96, '#5E1A92'], [0.66, '#A8267F'], [0.4, '#E8465A']], far: '#B32A82', mid: '#7A1E86', near: '#4A1577', ground: '#26094F', lamp: GOLD };
 const NIGHT: Hill = { sky: '#080A3A', rings: [[0.92, '#101868'], [0.62, '#2229A6'], [0.4, '#4B40DE']], far: '#2A2BAA', mid: '#1D1C85', near: '#141361', ground: '#0A0838', lamp: '#7CF2E0' };
 
 function hill(c: Ctx, t: number, h: Hill, sx: number, sy: number, night: boolean) {
@@ -57,15 +64,14 @@ function hill(c: Ctx, t: number, h: Hill, sx: number, sy: number, night: boolean
   const cloud = (x: number, y: number, s: number) => { for (const [a, w, b] of [[0, 0.3, 0], [0.05, 0.19, -0.026], [-0.06, 0.2, 0.026]]) rect(c, x + (a - w / 2) * s, y + b * s, w * s, 0.03 * s, 0.015 * s, veil); };
   cloud(-0.74 + drift, -0.2, 1); cloud(0.78 - drift, -0.22, 1.1); cloud(0.2 + drift, -0.72, 1.2);
   // Three ridges and a town, each darker than the last
-  const ridge = (base: number, amp: number, k: number, seed: number, col: string) => { c.fillStyle = col; c.beginPath(); c.moveTo(-1.3, 1.3); for (let x = -1.3; x <= 1.31; x += 0.05) c.lineTo(x, base - amp * Math.sin(x * k + seed) - amp * 0.55 * Math.sin(x * k * 2.3 + seed * 2)); c.lineTo(1.3, 1.3); c.fill(); };
-  ridge(0.235, 0.04, 4.2, 1.1, h.far); ridge(0.3, 0.032, 5.1, 3.3, h.mid);
-  for (let i = 0; i < 33; i++) {
-    const x = -1.12 + i * 0.069, w = 0.036 + hash(i) * 0.018, y = 0.32 - hash(i + 30) * 0.075; if (Math.abs(x) < 0.17) continue;
+  const ridge = (shape: typeof FAR, col: string) => { c.fillStyle = col; c.beginPath(); for (const [x, y] of ridgePoints(shape)) c.lineTo(x, y); c.fill(); };
+  ridge(FAR, h.far); ridge(MID, h.mid);
+  for (const { i, x, y, w } of TOWN) {
     rect(c, x, y, w, 0.3, 0.003, h.near);
     for (let k = 0; k < 6; k++) if (hash(i * 7 + k) > 0.45) rect(c, x + 0.008 + (k % 2) * 0.014, y + 0.014 + Math.floor(k / 2) * 0.022, 0.0075, 0.01, 0.001, Math.sin(t * 0.4 + i * 3 + k) > -0.8 ? h.lamp : h.near);
   }
-  ridge(0.385, 0.018, 3.4, 5.2, h.near);
-  c.fillStyle = h.ground; c.beginPath(); c.moveTo(-1.3, 0.6); c.quadraticCurveTo(-0.5, 0.5, -0.24, 0.45); c.quadraticCurveTo(-0.04, 0.405, 0.18, 0.445); c.quadraticCurveTo(0.6, 0.52, 1.3, 0.5); c.lineTo(1.3, 1.5); c.lineTo(-1.3, 1.5); c.fill();
+  ridge(NEAR, h.near);
+  c.fillStyle = h.ground; c.fill(new Path2D(GROUND));
 }
 /** Two centred lines set to the same width, like a poster. Returns nothing; the last baseline sits at y. */
 const ratio = new Map<string, number>();
@@ -310,14 +316,30 @@ const VOICES: [string, string, string, string, string][] = [
   ['louis-garcia', 'AGENCY FOUNDER', 'Exactly the kind of talent every HubSpot agency needs.', 'Louis Garcia, Media Garcia', '#C2571A'],
 ];
 const CROWD = ['freda-lau', 'jay-singh', 'jimmy-barranco', 'jonathan'];
-const faces = new Map<string, HTMLCanvasElement>();
-/** Client photos, cropped to circles once. */
-const loadFaces = () => Promise.all([...VOICES.map((v) => v[0]), ...CROWD].map(async (k) => {
-  const img = new Image(); img.src = `/images/people/${k}.webp`; await img.decode();
-  const cv = document.createElement('canvas'), n = (cv.width = cv.height = 360), m = n / Math.min(img.width, img.height), g = cv.getContext('2d')!;
-  g.beginPath(); g.arc(n / 2, n / 2, n / 2, 0, TAU); g.clip(); g.drawImage(img, (n - img.width * m) / 2, 0, img.width * m, img.height * m); faces.set(k, cv);
-}));
-function client(c: Ctx, k: string, x: number, y: number, r: number, rim: string) { disc(c, x, y, r * 1.1, rim); c.drawImage(faces.get(k)!, x - r, y - r, r * 2, r * 2); }
+const faces = new Map<string, { cv: HTMLCanvasElement; at: number }>();
+let asked = false, queued = false;
+/** Client photos, cropped to circles once. Only the late scenes show them, so they wait until the page is on screen. */
+function loadFaces() {
+  if (asked) return;
+  asked = true;
+  [...VOICES.map((v) => v[0]), ...CROWD].forEach(async (k) => {
+    try {
+      const url = `/images/people/${k}.webp`;
+      // createImageBitmap decodes away from the main thread.
+      const img = 'createImageBitmap' in window ? await createImageBitmap(await (await fetch(url, { priority: 'low' })).blob()) : Object.assign(new Image(), { src: url });
+      if (img instanceof HTMLImageElement) await img.decode();
+      const cv = document.createElement('canvas'), n = (cv.width = cv.height = 360), m = n / Math.min(img.width, img.height), g = cv.getContext('2d')!;
+      g.beginPath(); g.arc(n / 2, n / 2, n / 2, 0, TAU); g.clip(); g.drawImage(img, (n - img.width * m) / 2, 0, img.width * m, img.height * m); faces.set(k, { cv, at: performance.now() });
+    } catch { /* The tinted disc stays. */ }
+  });
+}
+function client(c: Ctx, k: string, x: number, y: number, r: number, rim: string) {
+  disc(c, x, y, r * 1.1, rim);
+  const face = faces.get(k), a = face ? appear(face.at) : 0;
+  if (a < 1) disc(c, x, y, r, 'rgba(90,40,160,.22)');
+  if (!face) return;
+  c.save(); c.globalAlpha *= a; c.drawImage(face.cv, x - r, y - r, r * 2, r * 2); c.restore();
+}
 
 const BODY = '"Bricolage Grotesque"', wrapped = new Map<string, string[]>();
 /** Sentence text in the caption font, wrapped to a width. The first baseline sits at y. */
@@ -357,5 +379,11 @@ const voices: Scene = {
 export const stack: World = { font: '900 100px "Big Shoulders Display"', loop: false, air: () => mix(0.95, 0.9, wide()), drop: 0.015,
   // On a phone the result cards are tall, so these scenes move up into the space under the menu.
   raise: (i) => (i < 1 || i > 6 ? 0 : (i === 6 ? 0.23 : 0.29) * (1 - clamp01((view.w - 0.56) / 0.04))),
-  ready: () => Promise.all([loadLogos(), loadPortrait(), loadFaces(), document.fonts.load(`700 100px ${BODY}`), document.fonts.load(`500 100px ${BODY}`)]),
+  // Photos never hold back the first frame.
+  ready: () => { loadPortrait().catch(() => {}); return Promise.all([loadLogos(), document.fonts.load(`700 100px ${BODY}`), document.fonts.load(`500 100px ${BODY}`)]); },
+  // Runs after each frame: ask for the faces once the first one is up, or at once on reaching the scenes before them.
+  overlay: (_c, { i }) => {
+    if (i >= 5) loadFaces();
+    else if (!queued) { queued = true; if ('requestIdleCallback' in window) requestIdleCallback(loadFaces, { timeout: 2000 }); else setTimeout(loadFaces, 600); }
+  },
   scenes: [dusk, video, search, vault, flows, solar, ai, voices, finale] };

@@ -26,7 +26,14 @@ const { title, theme, font, weights, caps, proof, height = 2400, description } =
 </ConceptLayout>
 <style is:global>
   body { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; color: #17121F; }
-  .cap { background: #fff; padding: 18px 22px 20px; border-radius: 14px; max-width: 21rem; }
+  /* The first card shows before any script runs. The canvas fades in once it has a frame on it. */
+  .cap:first-child { visibility: visible; opacity: 1; }
+  #stage { opacity: 0; transition: opacity .5s ease-out; }
+  .painted #stage { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #stage { transition: none; } }
+  .cap { background: #fff; padding: 18px 22px 20px; border-radius: 14px; }
+  /* Where these override ConceptLayout they carry an extra body, because a build may put its styles after these. */
+  body .cap { max-width: 21rem; }
   .cap .links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 700; margin-top: 10px; }
   .cap:has(.results) { width: 21.75rem; max-width: 21.75rem; }
   .results { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; font-size: 0.86em; line-height: 1.25; color: #4A4056; }
@@ -39,5 +46,6 @@ const { title, theme, font, weights, caps, proof, height = 2400, description } =
   .spot { position: fixed; left: 0; top: 0; z-index: 1; border-radius: 50%; }
   .spot[hidden] { display: none; }
   .spot:hover, .spot:focus-visible { box-shadow: 0 0 0 5px rgba(255, 255, 255, .75); outline: none; }
-  .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
+  .bar a { background: #fff; border-radius: 10px; }
+  body .bar > a, body .bar-end > a, body .menu a { padding: 8px 14px; }
 </style>

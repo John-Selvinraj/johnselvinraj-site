@@ -33,15 +33,15 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
     </header>
 
     <section class="problem">
-      <h2>{story.problem.title}</h2>
-      <div>{story.problem.text.map((t) => <p>{t}</p>)}</div>
+      <h2 data-rise>{story.problem.title}</h2>
+      <div data-rise>{story.problem.text.map((t) => <p>{t}</p>)}</div>
     </section>
 
     <section class="moves">
-      <h2>What we did</h2>
+      <h2 data-rise>What we did</h2>
       {story.moves.map((m) => (
-        <article data-art={m.art}>
-          <canvas aria-hidden="true"></canvas>
+        <article data-art={m.art} data-rise>
+          <div class="art"><canvas aria-hidden="true"></canvas></div>
           <div><h3>{m.title}</h3><p>{m.text}</p></div>
         </article>
       ))}
@@ -49,12 +49,12 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
 
     {chart && (
       <section class="proof">
-        <h2>{chart.title}</h2>
-        <figure>
+        <h2 data-rise>{chart.title}</h2>
+        <figure data-rise>
           {chart.kind === 'line' ? (
             <div class="plot" data-plot data-names={JSON.stringify(chart.labels)} data-values={JSON.stringify(chart.values.map((v) => show(v, chart.unit)))}>
               {chart.ticks.map((v) => <span class="y" style={`bottom:${(v / chart.ceiling) * 100}%`}>{show(v, chart.unit)}</span>)}
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d={trend(chart.values, chart.ceiling) + 'L100 100L0 100Z'} /><path class="trend" d={trend(chart.values, chart.ceiling)} /></svg>
+              <div class="draw"><div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d={trend(chart.values, chart.ceiling) + 'L100 100L0 100Z'} /><path class="trend" d={trend(chart.values, chart.ceiling)} /></svg></div></div>
               <Peak values={chart.values} ceiling={chart.ceiling} unit={chart.unit} />
               <i class="cross" hidden></i><b class="tip" hidden></b>
             </div>
@@ -71,8 +71,8 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
 
     {quote && (
       <section class="quote">
-        <h2>“{story.pull}”</h2>
-        <figure>
+        <h2 data-rise>“{story.pull}”</h2>
+        <figure data-rise>
           <blockquote>{quote.quote}</blockquote>
           <figcaption>{quote.avatar && <img src={`/images/${quote.avatar}`} alt="" width="104" height="104" loading="lazy" />}<span><b>{quote.name}</b>{quote.role}</span></figcaption>
         </figure>
@@ -80,8 +80,8 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
     )}
 
     <a class="next" href={caseHref(next.slug)} data-art={next.slug}>
-      <canvas aria-hidden="true"></canvas>
-      <span><small>Next case study</small><strong>{next.title}</strong><em>{next.cta}<Arrow /></em></span>
+      <div class="art" data-rise><canvas aria-hidden="true"></canvas></div>
+      <span data-rise><small>Next case study</small><strong>{next.title}</strong><em>{next.cta}<Arrow /></em></span>
     </a>
     <AskJohn />
   </main>
@@ -100,12 +100,12 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
   }
 </script>
 <style is:global>
-  body { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 500; color: #17121F; }
+  body { font-family: 'Bricolage Grotesque', 'Bricolage Fallback', sans-serif; font-weight: 500; color: #17121F; }
   .bar { position: absolute; } .bar a { background: #fff; padding: 8px 14px; border-radius: 10px; }
   .story { --side: max(clamp(20px, 5.5vw, 88px), calc(50vw - 640px)); background: #fff; font-size: clamp(1.125rem, 1.35vw, 1.3rem); line-height: 1.6; }
-  .story h1, .story section h2 { font: 900 clamp(2.7rem, 5.6vw, 5.2rem)/0.95 'Big Shoulders Display', sans-serif; text-transform: uppercase; text-wrap: balance; margin: 0; }
+  .story h1, .story section h2 { font: 900 clamp(2.7rem, 5.6vw, 5.2rem)/0.95 'Big Shoulders Display', 'Big Shoulders Narrow', 'Big Shoulders Condensed', 'Big Shoulders Wide', sans-serif; text-transform: uppercase; text-wrap: balance; margin: 0; }
   .story section.ask h2 { font-size: clamp(2.5rem, 5.6vw, 4.8rem); }
-  .story p { text-wrap: pretty; } .story canvas { display: block; background: var(--r0); }
+  .story p { text-wrap: pretty; } .story canvas { display: block; background: var(--r0); } .story .art { display: grid; background: var(--r0); }
   .hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hero { position: relative; color: var(--on); background: var(--r0); min-height: min(100svh, 860px); display: flex; align-items: center; }
   .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -114,10 +114,11 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
   .problem { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 6vw, 96px); padding: clamp(72px, 10vw, 150px) var(--side); }
   .problem p { margin: 0 0 1.1em; max-width: 36em; } .problem p:last-child { margin: 0; }
   .moves { background: var(--pale); padding: clamp(64px, 8vw, 120px) var(--side); }
-  .moves article { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 88px); margin-top: clamp(40px, 5vw, 72px); } .moves article:nth-of-type(even) canvas { order: 1; }
-  .moves canvas { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; } .moves h3 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; margin: 0 0 14px; } .moves p { margin: 0; max-width: 32em; }
+  .moves article { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 88px); margin-top: clamp(40px, 5vw, 72px); } .moves article:nth-of-type(even) .art { order: 1; }
+  .moves .art { border-radius: 20px; overflow: clip; } .moves canvas { width: 100%; aspect-ratio: 4 / 3; } .moves h3 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; margin: 0 0 14px; } .moves p { margin: 0; max-width: 32em; }
   .proof { padding: clamp(72px, 9vw, 130px) var(--side); } .proof figure { margin: clamp(36px, 4vw, 60px) 0 0; font-size: 1rem; }
-  .plot { position: relative; height: clamp(240px, 32vw, 440px); margin: 0 14px 0 62px; border-bottom: 1px solid #8A8499; touch-action: pan-y; } .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .plot { position: relative; height: clamp(240px, 32vw, 440px); margin: 0 14px 0 62px; border-bottom: 1px solid #8A8499; touch-action: pan-y; } .plot svg { position: absolute; inset: 4px 0; width: 100%; height: calc(100% - 8px); overflow: visible; }
+  .draw { position: absolute; inset: -4px 0; overflow: clip; } .draw > div { position: absolute; inset: 0; }
   .area { fill: var(--line); opacity: .14; } .trend { fill: none; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .y { position: absolute; left: -62px; right: 0; height: 0; color: #5B5068; line-height: 0; } .y::after { content: ''; position: absolute; left: 62px; right: 0; top: 0; border-top: 1px solid #E6E3EE; }
   .end { position: absolute; font-weight: 700; font-size: 1.35rem; line-height: 1; } .plot:hover .end { visibility: hidden; }
@@ -131,9 +132,21 @@ const most = chart?.kind === 'bars' ? Math.max(...chart.bars.map((b) => b[1])) :
   .quote figcaption { display: flex; align-items: center; gap: 18px; margin-top: 38px; line-height: 1.35; } .quote img { border-radius: 50%; border: 5px solid #fff; } .quote figcaption b { display: block; font-size: 1.15em; }
   .next { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; color: inherit; text-decoration: none; background: #fff; } .next canvas { width: 100%; aspect-ratio: 16 / 10; } .next > span { padding: 40px var(--side); display: block; }
   .next small { font-size: 1.05rem; color: #5B5068; display: block; } .next strong { display: block; font-size: clamp(1.7rem, 3.2vw, 2.9rem); line-height: 1.08; letter-spacing: -0.02em; margin: 8px 0 24px; text-wrap: balance; } .next em { font-style: normal; font-weight: 700; } .next:focus-visible { outline: 5px solid var(--line); outline-offset: -5px; }
+  /* The line wipes in from the left (the window slides one way, the drawing the other) and the bars grow. */
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .plot { view-timeline: --plot block; }
+      .draw, .draw > div, .plot .end { animation: wipe-window linear both; animation-timeline: --plot; animation-range: entry 30% cover 35%; }
+      .draw > div { animation-name: wipe-hold; }
+      .plot .end { animation-name: appear; animation-range: cover 28% cover 38%; }
+      .rows i { transform-origin: left; animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    }
+  }
+  @keyframes wipe-window { from { translate: -100% 0; } } @keyframes wipe-hold { from { translate: 100% 0; } }
+  @keyframes appear { from { opacity: 0; } } @keyframes grow { from { scale: 0 1; } }
   @media (max-width: 900px) {
     .hero { display: block; min-height: 0; } .hero canvas { position: static; height: auto; aspect-ratio: 1; padding-top: 0; } .hero { padding-top: 70px; } .say { width: auto; padding: 26px var(--side) 52px; } .say ul { gap: 14px; }
-    .problem, .moves article, .quote, .next { grid-template-columns: 1fr; } .moves article { gap: 22px; } .moves article:nth-of-type(even) canvas { order: 0; } .next > span { padding-block: 32px 48px; }
+    .problem, .moves article, .quote, .next { grid-template-columns: 1fr; } .moves article { gap: 22px; } .moves article:nth-of-type(even) .art { order: 0; } .next > span { padding-block: 32px 48px; }
   }
   @media (max-width: 620px) { .x span:nth-child(even) { display: none; } .rows li { grid-template-columns: 1fr auto; row-gap: 6px; } .rows i { grid-column: 1 / -1; grid-row: 2; } .plot, .x { margin-left: 52px; } .y { left: -52px; } .y::after { left: 52px; } }
 </style>

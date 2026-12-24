@@ -1,5 +1,5 @@
-import { TAU, type Ctx, type Scene } from './engine';
-import { clamp01, mix, smooth } from '../scroll';
+import { TAU, type Ctx, type Scene } from './view';
+import { clamp01, mix, smooth } from '../motion';
 import { THEMES, type Theme } from '../caseThemes';
 import { C, disc, glow, hash, line, logo, poly, rect, ring, stars, tile, tool, type, wire, type Tool } from './draw';
 import { metric, windowFrame } from './stack';

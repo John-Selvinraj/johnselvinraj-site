@@ -1,5 +1,5 @@
-import { TAU, type Ctx, type Flight, type Scene, type World } from './engine';
-import { clamp01, mix, ramp, smooth } from '../scroll';
+import { TAU, type Ctx, type Flight, type Scene, type World } from './view';
+import { clamp01, mix, ramp, smooth } from '../motion';
 import { ALLI_ARR, C, disc, face, hash, line, poly, rect, ring, strands, tile, type } from './draw';
 
 /**

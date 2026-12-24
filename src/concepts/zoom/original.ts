@@ -1,5 +1,5 @@
-import { TAU, type Scene, type World } from './engine';
-import { clamp01 } from '../scroll';
+import { TAU, type Scene, type World } from './view';
+import { clamp01 } from '../motion';
 import { ALLI_ARR, C, disc, hash, line, poly, rect, sticker, strands, tile, type } from './draw';
 
 const cover: Scene = {

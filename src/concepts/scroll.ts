@@ -1,4 +1,7 @@
 import Lenis from 'lenis';
+import { clamp01, reducedMotion } from './motion';
+
+export * from './motion';
 
 export interface Frame {
   /** 0..1 position through the page, already smoothed. */
@@ -7,8 +10,6 @@ export interface Frame {
   t: number;
   dt: number;
 }
-
-export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Drives one render callback from smoothed scroll. */
 export function startScroll(onFrame: (f: Frame) => void, opts: { infinite?: boolean } = {}) {
@@ -19,24 +20,26 @@ export function startScroll(onFrame: (f: Frame) => void, opts: { infinite?: bool
   });
   let last = performance.now();
   const start = last;
+  let p: number | undefined, was = 0;
   const tick = (now: number) => {
     lenis.raf(now);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    onFrame({ p: lenis.limit > 0 ? lenis.scroll / lenis.limit : 0, t: (now - start) / 1000, dt });
+    const goal = lenis.limit > 0 ? lenis.scroll / lenis.limit : 0;
+    // Touch, keys and the scrollbar arrive in raw steps, so ease towards them. Lenis already smooths the wheel,
+    // so then only what was left over from before is eased away. Infinite pages wrap, so they are left as they are.
+    if (p === undefined || reducedMotion || opts.infinite) p = goal;
+    else {
+      p = clamp01(goal + (p - (lenis.isScrolling === 'smooth' ? was : goal)) * Math.exp(-Math.max(0, dt) / 0.07));
+      if (Math.abs(p - goal) * lenis.limit < 0.5) p = goal;
+    }
+    was = goal;
+    onFrame({ p, t: (now - start) / 1000, dt });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
   return lenis;
 }
-
-export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-export const ramp = (a: number, b: number, x: number) => clamp01((x - a) / (b - a));
-export const smooth = (x: number) => {
-  const c = clamp01(x);
-  return c * c * c * (c * (c * 6 - 15) + 10);
-};
 
 /** Fades a caption and keeps hidden ones out of the tab order. */
 export function show(el: HTMLElement, amount: number) {

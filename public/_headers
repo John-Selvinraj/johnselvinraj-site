@@ -1,0 +1,6 @@
+# Built files carry a hash in their name, fonts included.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=604800

@@ -1,11 +1,12 @@
-import { displayFont, TAU, type Ctx } from './engine';
+import { displayFont, TAU, type Ctx } from './view';
 import { LOGOS } from './logos';
-import { clamp01, mix } from '../scroll';
+import { clamp01, mix } from '../motion';
+import { hash } from './dusk';
 
 export const C = {
   ink: '#17121F', red: '#F0442E', pink: '#FFA9C6', sky: '#8ACDF2', sun: '#FFC52E', leaf: '#0C5240', lime: '#C6E265', paper: '#FFFFFF', blue: '#2540C8',
 };
-export const hash = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+export { hash };
 
 export function disc(c: Ctx, x: number, y: number, r: number, fill: string) { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
 export function ring(c: Ctx, x: number, y: number, r: number, w: number, color: string) { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); }

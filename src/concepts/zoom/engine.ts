@@ -1,4 +1,5 @@
 import { startScroll, show, reducedMotion } from '../scroll';
+import { setDisplayFont, TAU, view, type Spot, type World } from './view';
 
 /**
  * Endless zoom. Scenes are drawn in units where 1 is half the screen diagonal.
@@ -7,38 +8,28 @@ import { startScroll, show, reducedMotion } from '../scroll';
  * and by default the last scene's portal holds the first scene, so it never
  * ends. With loop: false the page scrolls once through and stops on the last scene.
  */
-export type Ctx = CanvasRenderingContext2D;
-export interface Portal { x: number; y: number; s: number; r: number; square?: boolean }
-/** f runs from -1 (tiny, inside its parent) through 0 (full frame) to 1 (left behind). */
-/** A round clickable spot in a scene, in scene units. */
-export interface Spot { x: number; y: number; r: number; href: string; label: string }
-export interface Scene { bg: string; portal: Portal; draw(c: Ctx, f: number, t: number): void; spots?(t: number): Spot[] }
-export interface Flight { i: number; f: number; t: number; dt: number; speed: number }
-/** air shrinks every scene a little, for margin around the edges; 1 is none. drop moves scenes down, away from the menu. raise lifts one scene, to clear a tall card. */
-export interface World { font: string; scenes: Scene[]; loop?: boolean; air?(): number; drop?: number; raise?(i: number): number; ready?(): Promise<unknown>; overlay?(c: Ctx, flight: Flight): void }
-
-export const TAU = Math.PI * 2;
-export let displayFont = '';
-export const setDisplayFont = (f: string) => { displayFont = f; };
-/** Half the screen's width and height, in scene units. bare leaves out the pieces floating at the sides, for scenes with text beside them. */
-export const view = { w: 0.85, h: 0.53, bare: false };
+export * from './view';
 
 export async function run(world: World) {
-  displayFont = world.font;
-  await Promise.all([document.fonts.load(world.font), world.ready?.()]);
+  setDisplayFont(world.font);
+  // A font or logo that fails to load must not leave the page without its drawing.
+  await Promise.all([document.fonts.load(world.font), world.ready?.()]).catch(console.error);
   const { scenes, loop = true, drop = 0 } = world, N = scenes.length;
   const canvas = document.getElementById('stage') as HTMLCanvasElement;
   const c = canvas.getContext('2d', { alpha: false })!;
   const caps = [...document.querySelectorAll<HTMLElement>('.cap')];
-  let W = 0, H = 0, R = 0, reach = 1.03;
+  let W = 0, H = 0, R = 0, reach = 1.03, cap = 2;
+  /** Sizes the canvas, and says whether it changed. Setting the size clears it, so an unchanged one is left alone. */
   const resize = () => {
-    const d = Math.min(devicePixelRatio, 2);
-    W = canvas.width = innerWidth * d; H = canvas.height = canvas.clientHeight * d; R = Math.hypot(W, H) / 2;
+    const d = Math.min(devicePixelRatio, cap), w = Math.floor(innerWidth * d), h = Math.floor(canvas.clientHeight * d);
+    if (w === W && h === H) return false;
+    W = canvas.width = w; H = canvas.height = h; R = Math.hypot(W, H) / 2;
     view.w = W / 2 / R; view.h = H / 2 / R;
     const air = world.air?.() ?? 1;
     R *= air; view.w /= air; view.h /= air; reach = ((1 + drop) / air) * (air < 1 ? 1.01 : 1.03);
+    return true;
   };
-  addEventListener('resize', resize); resize();
+  resize();
   const at = (i: number) => scenes[((i % N) + N) % N];
 
   const lift = (i: number) => world.raise?.(((i % N) + N) % N) ?? 0;
@@ -72,8 +63,9 @@ export async function run(world: World) {
     });
   };
 
-  let before = 0, speed = 0;
-  startScroll(({ p, t, dt }) => {
+  let before = 0, speed = 0, last: { p: number; t: number } | undefined;
+  const render = (p: number, t: number, dt: number) => {
+    last = { p, t };
     const raw = loop ? p * N : Math.min(p, 1) * (N - 1), i = Math.floor(raw) % N, u = raw - Math.floor(raw);
     const f = u - (Math.sin(u * TAU) / TAU) * 0.86; // linger on each scene, rush between them
     let step = Math.abs(i + f - before); if (loop && step > N / 2) step = N - step;
@@ -99,5 +91,32 @@ export async function run(world: World) {
       let d = raw - n; if (loop && d > N / 2) d -= N; if (loop && d < -N / 2) d += N;
       show(el, 1 - (Math.abs(d) - 0.2) / 0.1);
     });
+  };
+  // Repaint at once, so a resized canvas is never seen blank.
+  addEventListener('resize', () => { if (resize() && last) render(last.p, last.t, 0); });
+
+  // If scrolling runs slowly, draw fewer pixels. If that does not help (a 30 fps power saver, say), go back and stop trying.
+  let clock = 0, lastP = -1, moved = false, sum = 0, count = 0, trial = 0, back = 2, settled = false;
+  document.addEventListener('visibilitychange', () => { clock = 0; });
+  const adapt = (p: number) => {
+    const now = performance.now(), gap = now - clock, moving = p !== lastP, steady = moving && moved;
+    clock = now; lastP = p; moved = moving;
+    if (settled || !steady || gap > 250) return;
+    sum += gap; if (++count < 45) return;
+    const avg = sum / count; sum = count = 0;
+    if (trial && avg > trial * 0.85) { cap = back; settled = true; }
+    else {
+      const next = [1.5, 1.25].find((v) => v < Math.min(devicePixelRatio, cap));
+      if (avg <= 22 || !next) { trial = 0; return; }
+      back = cap; trial = avg; cap = next;
+    }
+    if (resize()) clock = 0; // the frame after a resize is not a fair sample
+  };
+
+  let shown = false;
+  startScroll(({ p, t, dt }) => {
+    adapt(p);
+    render(p, t, dt);
+    if (!shown) { shown = true; document.body.classList.add('painted'); }
   }, { infinite: loop });
 }

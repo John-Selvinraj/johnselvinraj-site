@@ -1,5 +1,8 @@
 ---
+import { getImage } from 'astro:assets';
 import ZoomLayout from '@layouts/ZoomLayout.astro';
+import john from '../concepts/zoom/john.webp';
+import { DUSK, FAR, GROUND, ME, MID, NEAR, TOWN, ridgePoints } from '../concepts/zoom/dusk';
 import { CASES } from '../concepts/caseCards';
 import { caseHref } from '../concepts/caseHref';
 const all: [string, string] = ['See case studies', '/case-studies/'], talk: [string, string] = ["Let's talk", '/contact-me/'];
@@ -11,8 +14,31 @@ const caps: Cap[] = [
   ['Trusted by founders and CMOs', 'From bootstrapped startups to B2B enterprise companies, on four continents.', [['Read all client reviews', '/client-testimonials/']], 'Take their word for it. Kyle Duck, founder of Alli AI: “An exceptionally talented marketer.” Harriet K. Schneider, CMO of Mage Data: “John is smart and creative.” Panteha Jadidi, marketing director at Kwik Kopy: “I highly recommend him.” Aniket Behera, COO of 100ms: “He knows his stuff.” Tilo Weigandt, cofounder of Vaultree: “The quality of his work is outstanding!” Louis Garcia, founder of Media Garcia: “Exactly the kind of talent every HubSpot agency needs.”'],
   ["Let's grow your pipeline", 'Available for fractional and full time engagements.', [talk, all], 'Solo Marketer. Agency Results.'],
 ];
+// The portrait in the sizes it is drawn at: about 400 px on phones and plain screens, 700 on laptops, the full file on large sharp ones.
+const [small, medium] = await Promise.all([400, 700].map((width) => getImage({ src: john, width, format: 'webp' })));
+const ridge = (shape: typeof FAR) => `M${ridgePoints(shape).map(([x, y]) => `${x.toFixed(3)} ${y.toFixed(3)}`).join('L')}Z`;
 ---
 <ZoomLayout title="John Selvinraj | Solo Marketer, Agency Results" description="AI native marketing operator for B2B and SaaS. Paid ads, SEO, HubSpot and lifecycle marketing, measured in pipeline and revenue." theme="#34127A" font="Big Shoulders Display" weights="900" caps={caps} height={2750} proof="Top Rated Plus | 100% Job Success">
+  {/* Scene 0's sky and hill in CSS, behind the canvas until it fades in over them. */}
+  <div class="dusk" aria-hidden="true">
+    <svg class="hill" viewBox="-1.3 -1 2.6 2.3">
+      {DUSK.rings.map(([r, fill]) => <circle cx={ME.x} cy={ME.y} r={r} fill={fill} />)}
+      <path d={ridge(FAR)} fill={DUSK.far} />
+      <path d={ridge(MID)} fill={DUSK.mid} />
+      {TOWN.map(({ x, y, w }) => <rect x={x.toFixed(3)} y={y.toFixed(3)} width={w.toFixed(3)} height="0.3" fill={DUSK.near} />)}
+      <path d={ridge(NEAR)} fill={DUSK.near} />
+      <path d={GROUND} fill={DUSK.ground} />
+    </svg>
+    <div class="loader">
+      <svg viewBox="-50 -50 100 100"><circle r="49" opacity=".22" /><circle class="arc" r="49" pathLength="100" stroke-dasharray="26 74" stroke-linecap="round" /></svg>
+    </div>
+  </div>
+  <noscript><style is:inline>.loader { display: none; }</style></noscript>
+  <picture class="me">
+    <source media="(min-width: 1650px) and (min-resolution: 1.5dppx)" srcset={john.src} />
+    <source media="(max-width: 640px), (max-width: 1920px) and (max-resolution: 1.4dppx)" srcset={small.src} />
+    <img src={medium.src} alt="" fetchpriority="high" data-portrait />
+  </picture>
   <div class="hint" aria-hidden="true">Scroll<svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
 </ZoomLayout>
 <script>
@@ -23,6 +49,25 @@ const caps: Cap[] = [
   addEventListener('scroll', fade, { passive: true }); fade();
 </script>
 <style>
+  .me { display: none; }
+  /* --r is the canvas's unit, half the screen's diagonal times the scenes' breathing room (air in stack.ts). */
+  .dusk { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; pointer-events: none; --air: .95; --r: calc(hypot(100vw, 100vh) / 2 * var(--air)); }
+  @supports (height: 100lvh) { .dusk { --r: calc(hypot(100vw, 100lvh) / 2 * var(--air)); } }
+  @media (min-aspect-ratio: 13/25) { .dusk { --air: .943; } }
+  @media (min-aspect-ratio: 3/5) { .dusk { --air: .934; } }
+  @media (min-aspect-ratio: 7/10) { .dusk { --air: .924; } }
+  @media (min-aspect-ratio: 4/5) { .dusk { --air: .916; } }
+  @media (min-aspect-ratio: 19/20) { .dusk { --air: .909; } }
+  @media (min-aspect-ratio: 21/20) { .dusk { --air: .904; } }
+  @media (min-aspect-ratio: 29/25) { .dusk { --air: .9; } }
+  .hill { position: absolute; width: calc(var(--r) * 2.6); height: calc(var(--r) * 2.3); left: calc(50% - var(--r) * 1.3); top: calc(50% - var(--r) * .985); }
+  /* A gold ring where the portrait will be, only if loading takes a while. */
+  .loader { position: absolute; width: calc(var(--r) * .424); height: calc(var(--r) * .424); left: calc(50% - var(--r) * .212); top: calc(50% - var(--r) * .077); transition: opacity .5s ease-out, visibility 0s .5s; }
+  :global(body.painted) .loader { opacity: 0; visibility: hidden; }
+  .loader svg { display: block; overflow: visible; fill: none; stroke: #FFD34D; stroke-width: 1.1; animation: appear .3s .4s both; }
+  @keyframes appear { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) { .arc { animation: turn 2.4s linear infinite; } @keyframes turn { to { transform: rotate(360deg); } } }
+  @media (prefers-reduced-motion: reduce) { .loader { transition: none; } }
   .hint { position: fixed; z-index: 2; bottom: 14px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 5px; color: #fff; opacity: .6; font-size: 13px; line-height: 1; pointer-events: none; transition: opacity .4s; }
   .hint.gone { opacity: 0; }
   @media (prefers-reduced-motion: no-preference) { .hint svg { animation: nod 2.4s ease-in-out infinite; } @keyframes nod { 50% { transform: translateY(3px); } } }

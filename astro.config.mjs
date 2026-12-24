@@ -12,6 +12,8 @@ export default defineConfig({
   build: {
     format: 'directory',
   },
+  // Pages are fetched on hover. Rendering them ahead too (clientPrerender) made Chrome flash blank during page transitions.
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   vite: {
     define: {
       'import.meta.env.PUBLIC_IMAGE_CDN': JSON.stringify(process.env.PUBLIC_IMAGE_CDN || ''),

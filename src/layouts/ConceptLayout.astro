@@ -2,6 +2,28 @@
 interface Props { title: string; fonts: string; theme: string; menu?: boolean; stage?: boolean; description?: string; share?: string }
 const pages = [['Case studies', '/case-studies/'], ['Client reviews', '/client-testimonials/'], ['Creative portfolio', 'https://dribbble.com/john-selvinraj']];
 const { title, fonts, theme, menu = false, stage = true, description, share = 'home' } = Astro.props;
+// Imported this way on purpose: static imports here put page CSS ahead of this layout's, undoing page overrides.
+const { default: bigFont } = await import('@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url');
+const { default: bodyFont } = await import('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url');
+// The two site fonts are served from here; any other family still comes from Google.
+const OWN = ['family=Big+Shoulders+Display:wght@900', 'family=Bricolage+Grotesque:wght@500;700'];
+const asked = fonts.split('&'), other = asked.filter((f) => !OWN.includes(f)).join('&');
+const preload = [asked.includes(OWN[0]) && bigFont, asked.includes(OWN[1]) && bodyFont].filter(Boolean) as string[];
+const latin = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const face = (family: string, weight: string, src: string, more = '') => `@font-face{font-family:'${family}';font-weight:${weight};font-display:swap;src:${src};${more}}`;
+const file = (path: string) => `url(${path}) format('woff2')`;
+// Stand-ins sized to match, so text stays put when the real font arrives. size, ascent, descent in percent.
+const fit = (family: string, weight: string, names: string[], size: number, up: number, down: number) =>
+  face(family, weight, names.map((n) => `local('${n}')`).join(','), `size-adjust:${size}%;ascent-override:${(up / size * 100).toFixed(1)}%;descent-override:${(down / size * 100).toFixed(1)}%;line-gap-override:0%`);
+const faces = [
+  face('Big Shoulders Display', '900', file(bigFont), `unicode-range:${latin}`),
+  ...['500', '700'].map((w) => face('Bricolage Grotesque', w, file(bodyFont), `unicode-range:${latin}`)),
+  fit('Big Shoulders Narrow', '100 900', ['HelveticaNeue-CondensedBlack'], 86.8, 98.4, 21.3),
+  fit('Big Shoulders Condensed', '100 900', ['Arial Narrow Bold', 'Roboto Condensed Bold'], 85.3, 98.4, 21.3),
+  fit('Big Shoulders Wide', '100 900', ['Arial Bold', 'Roboto Bold'], 70, 98.4, 21.3),
+  fit('Bricolage Fallback', '100 500', ['Arial', 'Roboto'], 107, 93, 27),
+  fit('Bricolage Fallback', '600 900', ['Arial Bold', 'Roboto Bold'], 101.7, 93, 27),
+].join('');
 const url = new URL(Astro.url.pathname, Astro.site), image = new URL(`/images/share/${share}.jpg`, Astro.site), full = title.includes('John Selvinraj') ? title : `${title} | John Selvinraj`;
 ---
 <!doctype html>
@@ -29,9 +51,66 @@ const url = new URL(Astro.url.pathname, Astro.site), image = new URL(`/images/sh
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />
+    {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <style is:inline set:html={faces}></style>
+    {other && (
+      <Fragment>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href={`https://fonts.googleapis.com/css2?${other}&display=swap`} rel="stylesheet" />
+      </Fragment>
+    )}
+    <script is:inline>
+      // Remembers where a link was clicked, so the next page can open from that point.
+      (() => {
+        const root = document.documentElement; let at;
+        root.classList.add('js');
+        addEventListener('click', (e) => { at = e.detail && e.target.closest('a[href]') ? [e.clientX, e.clientY] : null; }, true);
+        addEventListener('pageswap', (e) => {
+          try {
+            sessionStorage.removeItem('from');
+            if (e.viewTransition && at && e.activation && e.activation.navigationType !== 'traverse') sessionStorage.setItem('from', JSON.stringify([...at, e.activation.entry.url]));
+          } catch {}
+          at = null;
+        });
+        addEventListener('pagereveal', (e) => {
+          let from;
+          try { from = JSON.parse(sessionStorage.getItem('from')); sessionStorage.removeItem('from'); } catch {}
+          const turn = e.viewTransition;
+          if (!turn) return;
+          if (from && from[2] === location.href) {
+            const [x, y] = from, s = root.style;
+            s.setProperty('--vx', `${x}px`); s.setProperty('--vy', `${y}px`); s.setProperty('--vr', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+            root.classList.add('portal');
+          }
+          addEventListener('pointerdown', press, true);
+          turn.finished.finally(() => { removeEventListener('pointerdown', press, true); root.classList.remove('portal'); });
+          // The page can't be hit while it is being revealed, so a press ends the reveal and the click is passed on.
+          function press(down) {
+            if (down.target !== root || down.button) return;
+            turn.skipTransition();
+            const done = new AbortController(), { signal } = done;
+            addEventListener('pointercancel', () => done.abort(), { signal });
+            addEventListener('pointerup', (up) => {
+              done.abort();
+              if (Math.hypot(up.clientX - down.clientX, up.clientY - down.clientY) > 10) return;
+              let landed = false;
+              const seen = (c) => { if (c.target !== root) landed = true; };
+              addEventListener('click', seen, true);
+              setTimeout(() => {
+                removeEventListener('click', seen, true);
+                if (!landed) document.elementFromPoint(up.clientX, up.clientY)?.closest('a, button, summary, label')?.click();
+              }, 60);
+            }, { signal, capture: true });
+          }
+        });
+        // A case drawing shows 3 s after it comes into view even if nothing marks it ready.
+        addEventListener('DOMContentLoaded', () => {
+          const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { seen.unobserve(e.target); setTimeout(() => e.target.setAttribute('data-shown', ''), 3000); } }));
+          document.querySelectorAll('[data-art] canvas').forEach((c) => seen.observe(c));
+        });
+      })();
+    </script>
   </head>
   <body style={`background:${theme}`}>
     {stage && <canvas id="stage" aria-hidden="true"></canvas>}
@@ -51,6 +130,26 @@ const url = new URL(Astro.url.pathname, Astro.site), image = new URL(`/images/sh
     <slot />
   </body>
 </html>
+<script>
+  // Sections marked data-rise ease in as they scroll into view. Only those below the first screen, so nothing starts hidden.
+  for (const el of document.querySelectorAll<HTMLElement>('[data-rise]')) if (el.getBoundingClientRect().top >= innerHeight) el.classList.add('rise');
+  const menu = document.querySelector<HTMLDetailsElement>('.menu-small');
+  if (menu) {
+    const button = menu.querySelector('summary')!;
+    // Focus goes back to the button unless the person has put it somewhere else.
+    const shut = () => {
+      const held = menu.contains(document.activeElement); menu.open = false;
+      if (held) setTimeout(() => { if (document.activeElement === document.body || menu.contains(document.activeElement)) button.focus({ preventScroll: true }); }, 60);
+      return held;
+    };
+    addEventListener('pointerdown', (e) => {
+      if (!menu.open || menu.contains(e.target as Node)) return;
+      // A tap moves focus only as it ends, so look again after that.
+      if (shut()) addEventListener('pointerup', () => setTimeout(() => { if (document.activeElement === document.body) button.focus({ preventScroll: true }); }, 60), { once: true });
+    });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) shut(); });
+  }
+</script>
 <style is:global>
   *, *::before, *::after { box-sizing: border-box; }
   body { margin: 0; -webkit-font-smoothing: antialiased; }
@@ -86,4 +185,30 @@ const url = new URL(Astro.url.pathname, Astro.site), image = new URL(`/images/sh
   .cap p { margin: 0; text-wrap: pretty; }
   .cap p + p { margin-top: 10px; }
   @media (max-width: 640px) { .cap, .cap.right { left: 20px; right: 20px; max-width: none; } }
+  /* Page changes: a short crossfade, or a circle opening from the clicked point. The header stays still. */
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+  .bar { view-transition-name: bar; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(*) { animation-duration: .3s; }
+  ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .22s; }
+  ::view-transition-group(bar), ::view-transition-new(bar) { animation: none; }
+  ::view-transition-old(bar) { display: none; }
+  html.portal::view-transition-old(root) { animation: portal-dim .45s cubic-bezier(.6, 0, .2, 1) both; mix-blend-mode: normal; }
+  html.portal::view-transition-new(root) { animation: portal-open .45s cubic-bezier(.6, 0, .2, 1) both; mix-blend-mode: normal; }
+  @keyframes portal-dim { to { filter: brightness(.86); } }
+  @keyframes portal-open { from { clip-path: circle(0 at var(--vx) var(--vy)); } to { clip-path: circle(var(--vr) at var(--vx) var(--vy)); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar a, .menu-small summary { transition: scale .15s; }
+    .bar a:active, .menu-small summary:active { scale: .97; }
+    .menu-small[open] nav { transform-origin: top right; animation: menu-in .18s cubic-bezier(.2, .8, .3, 1); }
+    .js [data-art] canvas { transition: opacity .35s; }
+    .js [data-art] canvas:not([data-ready], [data-shown]) { opacity: 0; }
+  }
+  @keyframes menu-in { from { opacity: 0; transform: scale(.92); } }
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .rise { animation: enter linear both; animation-timeline: view(); animation-range: entry 0% entry 25%; }
+    }
+  }
+  @keyframes enter { from { opacity: 0; translate: 0 24px; } }
 </style>

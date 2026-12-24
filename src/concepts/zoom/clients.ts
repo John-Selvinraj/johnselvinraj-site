@@ -1,5 +1,5 @@
-import { TAU, view, type Ctx, type Scene } from './engine';
-import { clamp01, mix, smooth } from '../scroll';
+import { TAU, view, type Ctx, type Scene } from './view';
+import { clamp01, mix, smooth } from '../motion';
 import { C, disc, glow, hash, line, poly, rect, ring, stars, tile, type } from './draw';
 import { metric, windowFrame } from './stack';
 
