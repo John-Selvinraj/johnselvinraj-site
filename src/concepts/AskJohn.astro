@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import portrait from './zoom/john.webp';
 ---
 <section class="ask">
-  <Image src={portrait} alt="John Selvinraj" width={360} height={360} data-rise />
+  <img src={portrait.src} alt="John Selvinraj" width={portrait.width} height={portrait.height} loading="lazy" decoding="async" data-rise />
   <div data-rise>
     <h2>Let's grow your pipeline</h2>
     <p>Available for fractional and full time engagements.</p>

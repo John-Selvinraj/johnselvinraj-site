@@ -1,5 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
 import ZoomLayout from '@layouts/ZoomLayout.astro';
 import john from '../concepts/zoom/john.webp';
 import { DUSK, FAR, GROUND, ME, MID, NEAR, TOWN, ridgePoints } from '../concepts/zoom/dusk';
@@ -14,8 +13,6 @@ const caps: Cap[] = [
   ['Trusted by founders and CMOs', 'From bootstrapped startups to B2B enterprise companies, on four continents.', [['Read all client reviews', '/client-testimonials/']], 'Take their word for it. Kyle Duck, founder of Alli AI: “An exceptionally talented marketer.” Harriet K. Schneider, CMO of Mage Data: “John is smart and creative.” Panteha Jadidi, marketing director at Kwik Kopy: “I highly recommend him.” Aniket Behera, COO of 100ms: “He knows his stuff.” Tilo Weigandt, cofounder of Vaultree: “The quality of his work is outstanding!” Louis Garcia, founder of Media Garcia: “Exactly the kind of talent every HubSpot agency needs.”'],
   ["Let's grow your pipeline", 'Available for fractional and full time engagements.', [talk, all], 'Solo Marketer. Agency Results.'],
 ];
-// The portrait in the sizes it is drawn at: about 400 px on phones and plain screens, 700 on laptops, the full file on large sharp ones.
-const [small, medium] = await Promise.all([400, 700].map((width) => getImage({ src: john, width, format: 'webp', quality: 95 })));
 const ridge = (shape: typeof FAR) => `M${ridgePoints(shape).map(([x, y]) => `${x.toFixed(3)} ${y.toFixed(3)}`).join('L')}Z`;
 ---
 <ZoomLayout title="John Selvinraj | Solo Marketer, Agency Results" description="AI native marketing operator for B2B and SaaS. Paid ads, SEO, HubSpot and lifecycle marketing, measured in pipeline and revenue." theme="#34127A" font="Big Shoulders Display" weights="900" caps={caps} height={2750} proof="Top Rated Plus | 100% Job Success">
@@ -34,11 +31,8 @@ const ridge = (shape: typeof FAR) => `M${ridgePoints(shape).map(([x, y]) => `${x
     </div>
   </div>
   <noscript><style is:inline>.loader { display: none; }</style></noscript>
-  <picture class="me">
-    <source media="(min-width: 1650px) and (min-resolution: 1.5dppx)" srcset={john.src} />
-    <source media="(max-width: 640px), (max-width: 1920px) and (max-resolution: 1.4dppx)" srcset={small.src} />
-    <img src={medium.src} alt="" fetchpriority="high" data-portrait />
-  </picture>
+  {/* Every screen gets the full photo: smaller copies looked soft on phones. */}
+  <img class="me" src={john.src} alt="" fetchpriority="high" data-portrait />
   <div class="hint" aria-hidden="true">Scroll<svg viewBox="0 0 12 12" width="11" height="11"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
 </ZoomLayout>
 <script>

@@ -53,7 +53,7 @@ function john(c: Ctx) {
   const { x, y, r } = ME;
   disc(c, x, y, r + 0.012, C.paper); disc(c, x, y, r, '#0B7479');
   if (!portrait) return;
-  c.save(); c.globalAlpha *= appear(portraitAt); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.drawImage(portrait, x - r * 0.997, y - r, r * 2, r * 2); c.restore();
+  c.save(); c.globalAlpha *= appear(portraitAt); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip(); c.imageSmoothingQuality = 'high'; c.drawImage(portrait, x - r * 0.997, y - r, r * 2, r * 2); c.restore();
 }
 
 const NIGHT: Hill = { sky: '#080A3A', rings: [[0.92, '#101868'], [0.62, '#2229A6'], [0.4, '#4B40DE']], far: '#2A2BAA', mid: '#1D1C85', near: '#141361', ground: '#0A0838', lamp: '#7CF2E0' };

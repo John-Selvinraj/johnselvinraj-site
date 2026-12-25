@@ -18,7 +18,9 @@ export async function run(world: World) {
   const canvas = document.getElementById('stage') as HTMLCanvasElement;
   const c = canvas.getContext('2d', { alpha: false })!;
   const caps = [...document.querySelectorAll<HTMLElement>('.cap')];
-  let W = 0, H = 0, R = 0, reach = 1.03, cap = 2;
+  let W = 0, H = 0, R = 0, reach = 1.03;
+  // Phone screens pack about 3 pixels per point, so a canvas at 2 looks soft there. Larger screens stay at 2 to keep scrolling smooth.
+  let cap = Math.min(screen.width, screen.height) <= 640 ? 3 : 2;
   /** Sizes the canvas, and says whether it changed. Setting the size clears it, so an unchanged one is left alone. */
   const resize = () => {
     const d = Math.min(devicePixelRatio, cap), w = Math.floor(innerWidth * d), h = Math.floor(canvas.clientHeight * d);
@@ -106,7 +108,7 @@ export async function run(world: World) {
     const avg = sum / count; sum = count = 0;
     if (trial && avg > trial * 0.85) { cap = back; settled = true; }
     else {
-      const next = [1.5, 1.25].find((v) => v < Math.min(devicePixelRatio, cap));
+      const next = (devicePixelRatio > 2 ? [2] : [1.5, 1.25]).find((v) => v < Math.min(devicePixelRatio, cap));
       if (avg <= 22 || !next) { trial = 0; return; }
       back = cap; trial = avg; cap = next;
     }

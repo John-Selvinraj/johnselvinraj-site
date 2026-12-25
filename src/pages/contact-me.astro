@@ -1,12 +1,11 @@
 ---
-import { Image } from 'astro:assets';
 import Arrow from '../concepts/Arrow.astro';
 import ConceptLayout from '@layouts/ConceptLayout.astro';
 import portrait from '../concepts/zoom/john.webp';
 ---
 <ConceptLayout menu stage={false} title="Let's Talk" description="Available for fractional and full time engagements. Reach John Selvinraj on Upwork, LinkedIn or by email." share="contact" theme="#34127A" fonts="family=Big+Shoulders+Display:wght@900&family=Bricolage+Grotesque:wght@500;700">
   <main class="contact">
-    <Image src={portrait} alt="John Selvinraj" width={440} height={440} loading="eager" />
+    <img src={portrait.src} alt="John Selvinraj" width={portrait.width} height={portrait.height} loading="eager" />
     <h1>Let's talk</h1>
     <p>Available for fractional and full time engagements.</p>
     <ul>
